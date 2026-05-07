@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>WORKOUT</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WORKOUT">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+:root{
+  --acc:#f97316;--acc2:#fb923c;--acc-d:#c2410c;
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;
+  --white:#fff;--border:#334155;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --green:#22c55e;--red:#ef4444;--blue:#3b82f6;--yellow:#f59e0b;
+  --r:12px;--sh:0 4px 24px rgba(0,0,0,0.3);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Noto Sans JP','Hiragino Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.bebas{font-family:'Bebas Neue',sans-serif;letter-spacing:.05em;}
+
+/* ── SCREEN ── */
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ── HEADER ── */
+.hdr{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--border);}
+.hdr-t{font-size:15px;font-weight:700;color:var(--text);}
+.hdr-back{padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s;}
+.hdr-back:hover{border-color:var(--acc);color:var(--acc);}
+
+/* ── CONTENT ── */
+.cnt{flex:1;padding:18px;max-width:680px;width:100%;margin:0 auto;}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border-radius:var(--r);border:1px solid var(--border);padding:18px;margin-bottom:13px;}
+.card-t{font-size:15px;font-weight:700;margin-bottom:4px;}
+.card-s{font-size:12px;color:var(--text2);margin-bottom:14px;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:9px;border:none;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;}
+.btn-p{background:var(--acc);color:#fff;} .btn-p:hover{background:var(--acc-d);}
+.btn-g{background:transparent;border:1.5px solid var(--border);color:var(--text2);} .btn-g:hover{border-color:var(--acc);color:var(--acc);}
+.btn-danger{background:#7f1d1d;color:#fca5a5;border:none;} .btn-danger:hover{background:#991b1b;}
+.btn-full{width:100%;}
+.btn-lg{padding:13px 22px;font-size:15px;}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:7px;}
+
+/* ════════════════════════════
+   HOME
+   ════════════════════════════ */
+.home-wrap{flex:1;overflow-y:auto;}
+.home-topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0;position:sticky;top:0;z-index:50;}
+.home-topbar-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;}
+.home-logo{display:flex;align-items:center;gap:10px;}
+.home-logo-text{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.1em;color:var(--acc);}
+.home-topbar-actions{display:flex;gap:8px;}
+.topbar-btn{background:transparent;border:1.5px solid var(--border);color:var(--text2);padding:6px 13px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;}
+.topbar-btn:hover{border-color:var(--acc);color:var(--acc);}
+
+/* バナー */
+.home-banner{background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);padding:24px 18px 28px;position:relative;overflow:hidden;border-bottom:1px solid var(--border);}
+.home-banner::before{content:'';position:absolute;top:-60px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(249,115,22,0.08);}
+.home-banner::after{content:'';position:absolute;bottom:-40px;left:20px;width:120px;height:120px;border-radius:50%;background:rgba(249,115,22,0.05);}
+.home-greeting{font-size:12px;color:var(--text2);margin-bottom:3px;}
+.home-title-lg{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.05em;color:var(--white);margin-bottom:16px;}
+.home-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.home-stat{background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.2);border-radius:10px;padding:10px 12px;}
+.home-stat-n{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--acc);line-height:1;}
+.home-stat-l{font-size:10px;color:var(--text2);margin-top:3px;}
+
+/* ボディ */
+.home-body{padding:14px 14px 24px;max-width:680px;margin:0 auto;}
+.home-section-title{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin:16px 0 9px 2px;}
+
+/* クイックアクション */
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:4px;}
+.quick-tile{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 12px;cursor:pointer;transition:all .18s;text-align:center;}
+.quick-tile:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 4px 20px rgba(249,115,22,0.15);}
+.qt-icon{font-size:26px;margin-bottom:7px;}
+.qt-label{font-size:13px;font-weight:700;color:var(--text);}
+.qt-sub{font-size:10px;color:var(--text2);margin-top:2px;}
+
+/* ヒートマップ */
+.heatmap-card{background:var(--bg2);border-radius:12px;border:1px solid var(--border);padding:16px;margin-bottom:9px;}
+.heatmap-title{font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.heatmap-grid{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px;}
+.heatmap-week{display:flex;flex-direction:column;gap:3px;}
+.heatmap-cell{width:14px;height:14px;border-radius:3px;background:var(--bg3);flex-shrink:0;cursor:pointer;transition:all .13s;}
+.heatmap-cell:hover{transform:scale(1.3);}
+.hc-0{background:#1e293b;}
+.hc-1{background:#7c2d12;opacity:.7;}
+.hc-2{background:#c2410c;}
+.hc-3{background:#f97316;}
+.hc-4{background:#fb923c;}
+.heatmap-legend{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:10px;color:var(--text3);}
+.heatmap-legend-cell{width:11px;height:11px;border-radius:2px;}
+.streak-badge{background:rgba(249,115,22,0.15);border:1px solid rgba(249,115,22,0.3);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--acc);}
+
+/* 最近のワークアウト */
+.recent-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:all .13s;display:flex;align-items:center;gap:12px;}
+.recent-item:hover{border-color:var(--acc);}
+.recent-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:rgba(249,115,22,0.1);}
+.recent-info{flex:1;min-width:0;}
+.recent-name{font-size:14px;font-weight:700;}
+.recent-meta{font-size:11px;color:var(--text2);margin-top:2px;}
+.recent-vol{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--acc);flex-shrink:0;}
+
+/* ════════════════════════════
+   RECORD（トレーニング記録）
+   ════════════════════════════ */
+.part-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.part-btn{background:var(--bg2);border:1.5px solid var(--border);border-radius:9px;padding:12px 8px;cursor:pointer;text-align:center;transition:all .15s;font-family:inherit;}
+.part-btn:hover,.part-btn.sel{border-color:var(--acc);background:rgba(249,115,22,0.1);}
+.part-btn .pb-icon{font-size:22px;margin-bottom:4px;}
+.part-btn .pb-label{font-size:11px;font-weight:700;color:var(--text2);}
+.part-btn.sel .pb-label{color:var(--acc);}
+
+.exercise-row{background:var(--bg3);border-radius:9px;padding:13px;margin-bottom:10px;border:1px solid var(--border);}
+.exercise-name-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.exercise-name{font-size:14px;font-weight:700;flex:1;}
+.ex-remove-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;padding:2px;transition:color .13s;}
+.ex-remove-btn:hover{color:var(--red);}
+
+.set-row{display:grid;grid-template-columns:32px 1fr 1fr 36px;gap:7px;align-items:center;margin-bottom:7px;}
+.set-num{font-size:12px;font-weight:700;color:var(--text3);text-align:center;}
+.set-input{padding:8px 10px;background:var(--bg2);border:1.5px solid var(--border);border-radius:7px;font-size:14px;color:var(--text);outline:none;width:100%;text-align:center;font-family:inherit;}
+.set-input:focus{border-color:var(--acc);}
+.set-done{width:32px;height:32px;border-radius:7px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .13s;}
+.set-done.checked{background:var(--green);border-color:var(--green);}
+.set-done:hover{border-color:var(--green);}
+.add-set-btn{font-size:12px;color:var(--text3);background:none;border:1.5px dashed var(--border);border-radius:7px;padding:6px;width:100%;cursor:pointer;transition:all .13s;font-family:inherit;margin-top:3px;}
+.add-set-btn:hover{border-color:var(--acc);color:var(--acc);}
+
+.add-exercise-area{border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:13px;}
+.add-exercise-area:hover{border-color:var(--acc);}
+.aex-icon{font-size:24px;margin-bottom:5px;}
+.aex-text{font-size:13px;color:var(--text2);}
+
+/* タイマー */
+.timer-bar{position:fixed;top:0;left:0;right:0;background:var(--acc);z-index:200;transform:translateY(-100%);transition:transform .3s;padding:0;}
+.timer-bar.show{transform:translateY(0);}
+.timer-bar-inner{max-width:680px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px;}
+.timer-display{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;letter-spacing:.05em;min-width:70px;}
+.timer-label{font-size:12px;color:rgba(255,255,255,0.8);flex:1;}
+.timer-btn{background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.4);color:#fff;padding:5px 12px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border-radius:7px;font-family:inherit;}
+.timer-btn:hover{background:rgba(255,255,255,0.35);}
+.timer-presets{display:flex;gap:6px;}
+.timer-preset{background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);color:#fff;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;}
+.timer-preset:hover{background:rgba(255,255,255,0.3);}
+
+/* ════════════════════════════
+   MENU TEMPLATES
+   ════════════════════════════ */
+.template-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:9px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden;}
+.template-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acc);}
+.template-card:hover{border-color:var(--acc);transform:translateY(-1px);}
+.template-name{font-size:15px;font-weight:700;margin-bottom:4px;}
+.template-meta{font-size:11px;color:var(--text2);}
+.template-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}
+.template-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(249,115,22,0.15);color:var(--acc);}
+.template-actions{display:flex;gap:6px;margin-top:10px;}
+.t-act-btn{font-size:11px;padding:5px 10px;border-radius:6px;border:1.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .13s;}
+.t-act-btn:hover{border-color:var(--acc);color:var(--acc);}
+
+/* ════════════════════════════
+   HISTORY（履歴）
+   ════════════════════════════ */
+.hist-item{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:9px;transition:all .13s;}
+.hist-item:hover{border-color:var(--acc);}
+.hist-date{font-size:11px;color:var(--text3);margin-bottom:5px;}
+.hist-name{font-size:15px;font-weight:700;margin-bottom:6px;}
+.hist-exercises{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.hist-ex-tag{font-size:10px;background:var(--bg3);color:var(--text2);padding:3px 8px;border-radius:99px;}
+.hist-stats{display:flex;gap:14px;}
+.hist-stat{font-size:12px;color:var(--text2);}
+.hist-stat strong{color:var(--acc);font-family:'Bebas Neue',sans-serif;font-size:16px;margin-right:2px;}
+
+/* ════════════════════════════
+   PROGRESS（成長グラフ）
+   ════════════════════════════ */
+.prog-exercise-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.prog-ex-btn{font-size:12px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;transition:all .13s;}
+.prog-ex-btn.on{background:var(--acc);color:#fff;border-color:var(--acc);}
+.graph-wrap{background:var(--bg3);border-radius:10px;padding:16px;margin-bottom:13px;position:relative;overflow:hidden;}
+.graph-svg{width:100%;height:160px;}
+.pb-banner{background:linear-gradient(135deg,rgba(249,115,22,0.2),rgba(251,146,60,0.1));border:1px solid rgba(249,115,22,0.3);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+.pb-icon-big{font-size:32px;}
+.pb-info{}
+.pb-label{font-size:11px;color:var(--text2);margin-bottom:2px;}
+.pb-value{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--acc);}
+
+/* ════════════════════════════
+   GOALS（目標）
+   ════════════════════════════ */
+.goal-item{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:9px;}
+.goal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.goal-name{font-size:14px;font-weight:700;}
+.goal-pct{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--acc);}
+.goal-bar{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-bottom:8px;}
+.goal-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s;}
+.goal-meta{font-size:11px;color:var(--text2);display:flex;justify-content:space-between;}
+.goal-done{border-color:var(--green);}
+.goal-done .goal-bar-fill{background:linear-gradient(90deg,var(--green),#4ade80);}
+.goal-done .goal-pct{color:var(--green);}
+.goal-done-badge{font-size:10px;font-weight:700;background:rgba(34,197,94,0.15);color:var(--green);padding:2px 8px;border-radius:99px;}
+
+/* ════════════════════════════
+   MODAL
+   ════════════════════════════ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:flex-end;z-index:300;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--bg2);border-radius:18px 18px 0 0;padding:22px 18px;width:100%;max-width:680px;margin:0 auto;max-height:90vh;overflow-y:auto;border-top:1px solid var(--border);}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:16px;}
+.modal-close{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);}
+
+/* フォーム */
+.fg{margin-bottom:14px;}
+.fl{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:5px;letter-spacing:.05em;}
+.fi,.fta,.fsel{width:100%;padding:10px 12px;background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;font-size:14px;color:var(--text);outline:none;font-family:inherit;}
+.fi:focus,.fta:focus,.fsel:focus{border-color:var(--acc);}
+.fta{resize:vertical;min-height:70px;}
+.fsel option{background:var(--bg2);}
+
+/* ════════════════════════════
+   EXERCISE DB（種目DB）
+   ════════════════════════════ */
+.exdb-item{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg3);border-radius:9px;margin-bottom:7px;cursor:pointer;transition:all .13s;border:1.5px solid transparent;}
+.exdb-item:hover,.exdb-item.sel{border-color:var(--acc);background:rgba(249,115,22,0.08);}
+.exdb-part{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;flex-shrink:0;}
+.exdb-name{font-size:13px;font-weight:700;flex:1;}
+.exdb-check{font-size:16px;color:var(--acc);display:none;}
+.exdb-item.sel .exdb-check{display:block;}
+
+/* ════════════════════════════
+   BACKUP
+   ════════════════════════════ */
+.backup-item{background:var(--bg2);border-radius:10px;border:1px solid var(--border);padding:16px 18px;margin-bottom:10px;}
+.backup-item-title{font-size:14px;font-weight:700;margin-bottom:4px;}
+.backup-item-desc{font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.6;}
+.backup-drop{border:2.5px dashed var(--border);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg3);}
+.backup-drop:hover{border-color:var(--acc);}
+
+/* ── PARTS COLOR ── */
+.part-chest{background:rgba(239,68,68,0.15);color:#fca5a5;}
+.part-back{background:rgba(59,130,246,0.15);color:#93c5fd;}
+.part-legs{background:rgba(34,197,94,0.15);color:#86efac;}
+.part-shoulder{background:rgba(245,158,11,0.15);color:#fcd34d;}
+.part-arm{background:rgba(168,85,247,0.15);color:#d8b4fe;}
+.part-core{background:rgba(236,72,153,0.15);color:#f9a8d4;}
+.part-cardio{background:rgba(20,184,166,0.15);color:#5eead4;}
+.part-other{background:rgba(148,163,184,0.15);color:#cbd5e1;}
+
+
+/* ── AUTO MENU ── */
+.auto-menu-screen{}
+.time-sel-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.time-sel-btn{background:var(--bg3);border:2px solid var(--border);border-radius:12px;padding:18px 12px;cursor:pointer;text-align:center;transition:all .18s;font-family:inherit;}
+.time-sel-btn:hover,.time-sel-btn.sel{border-color:var(--acc);background:rgba(249,115,22,0.1);}
+.time-sel-btn .tsb-time{font-family:"Bebas Neue",sans-serif;font-size:32px;color:var(--acc);line-height:1;}
+.time-sel-btn .tsb-label{font-size:11px;color:var(--text2);margin-top:3px;}
+.time-sel-btn.sel .tsb-label{color:var(--acc);}
+.level-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.level-btn{background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center;transition:all .18s;font-family:inherit;}
+.level-btn:hover,.level-btn.sel{border-color:var(--acc);background:rgba(249,115,22,0.1);}
+.level-btn .lb-icon{font-size:20px;margin-bottom:4px;}
+.level-btn .lb-label{font-size:11px;font-weight:700;color:var(--text2);}
+.level-btn.sel .lb-label{color:var(--acc);}
+.focus-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px;}
+.focus-btn{background:var(--bg3);border:1.5px solid var(--border);border-radius:9px;padding:10px 6px;cursor:pointer;text-align:center;transition:all .15s;font-family:inherit;}
+.focus-btn:hover,.focus-btn.sel{border-color:var(--acc);background:rgba(249,115,22,0.1);}
+.focus-btn .fb-icon{font-size:18px;margin-bottom:3px;}
+.focus-btn .fb-label{font-size:10px;font-weight:700;color:var(--text2);}
+.focus-btn.sel .fb-label{color:var(--acc);}
+
+.generated-menu{margin-top:4px;}
+.gen-header{background:linear-gradient(135deg,rgba(249,115,22,0.2),rgba(251,146,60,0.1));border:1px solid rgba(249,115,22,0.3);border-radius:12px;padding:16px 18px;margin-bottom:13px;}
+.gen-title{font-family:"Bebas Neue",sans-serif;font-size:22px;color:var(--acc);margin-bottom:6px;}
+.gen-meta-row{display:flex;gap:14px;flex-wrap:wrap;}
+.gen-meta{font-size:12px;color:var(--text2);}
+.gen-meta strong{color:var(--text);font-size:14px;}
+.gen-ex-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;}
+.gen-ex-num{font-family:"Bebas Neue",sans-serif;font-size:22px;color:var(--acc);flex-shrink:0;line-height:1;padding-top:2px;}
+.gen-ex-info{flex:1;}
+.gen-ex-name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.gen-ex-detail{font-size:12px;color:var(--text2);line-height:1.6;}
+.gen-ex-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;display:inline-block;margin-right:5px;}
+.gen-tip{background:var(--bg3);border-radius:9px;padding:12px 14px;margin-bottom:13px;font-size:12px;color:var(--text2);line-height:1.7;border-left:3px solid var(--acc);}
+.gen-tip strong{color:var(--text);}
+
+/* ── BODY MAP ── */
+.body-map-wrap{display:flex;gap:12px;justify-content:center;margin-bottom:14px;}
+.body-map-side{flex:1;max-width:160px;position:relative;}
+.body-map-label{font-size:10px;font-weight:700;color:var(--text3);text-align:center;margin-bottom:6px;letter-spacing:.08em;}
+.body-map-svg{width:100%;cursor:pointer;}
+.body-part-path{transition:all .2s;cursor:pointer;}
+.body-part-path:hover{opacity:.85;}
+.body-part-path.active{filter:drop-shadow(0 0 4px var(--acc));}
+
+/* 種目管理画面 */
+.exercise-manage-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.exercise-manage-item:hover{border-color:var(--acc);}
+.emi-info{flex:1;min-width:0;}
+.emi-name{font-size:14px;font-weight:700;margin-bottom:3px;}
+.emi-meta{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.emi-body-mini{width:28px;height:40px;flex-shrink:0;}
+.emi-actions{display:flex;gap:5px;flex-shrink:0;}
+
+/* 種目追加モーダルの部位選択 */
+.body-map-modal{background:var(--bg3);border-radius:10px;padding:14px;margin-bottom:12px;}
+.body-map-modal-title{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.selected-parts-row{display:flex;gap:5px;flex-wrap:wrap;min-height:24px;margin-top:8px;}
+.sel-part-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;display:flex;align-items:center;gap:4px;}
+.sel-part-chip .rm{cursor:pointer;opacity:.7;font-size:13px;line-height:1;}
+.sel-part-chip .rm:hover{opacity:1;}
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;transition:all .28s;z-index:999;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── PC LAYOUT ── */
+@media(min-width:769px){
+  .pc-sidenav{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);min-height:100vh;position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;}
+  .pc-sidenav-logo{padding:20px 16px 14px;border-bottom:1px solid var(--border);}
+  .pc-logo-text{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.1em;color:var(--acc);}
+  .pc-nav-section{padding:12px 12px 4px;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.12em;}
+  .pc-nav-btn{display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:8px;margin:2px 8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;border:none;background:none;width:calc(100% - 16px);text-align:left;font-family:inherit;transition:all .15s;}
+  .pc-nav-btn:hover{background:var(--bg3);color:var(--text);}
+  .pc-nav-btn.active{background:rgba(249,115,22,0.15);color:var(--acc);}
+  .pc-nav-btn .nav-icon{font-size:16px;flex-shrink:0;}
+  .pc-nav-bottom{margin-top:auto;padding:12px 8px;border-top:1px solid var(--border);}
+  .pc-main{margin-left:220px;flex:1;}
+  .home-topbar{display:none;}
+  .pc-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+  .pc-topbar-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.05em;color:var(--text);}
+  .pc-topbar-actions{display:flex;gap:8px;}
+  .pc-topbar-btn{padding:7px 14px;border-radius:8px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;}
+  .pc-topbar-btn:hover{border-color:var(--acc);color:var(--acc);}
+  .cnt,.home-body{max-width:100%;padding:24px 32px;}
+  .quick-grid{grid-template-columns:repeat(4,1fr);}
+  .part-grid{grid-template-columns:repeat(4,1fr);}
+  .modal-bg{align-items:center;}
+  .modal{border-radius:14px;max-width:560px;max-height:85vh;}
+  .home-banner{padding:28px 32px 36px;}
+  .home-stats-row{gap:14px;}
+  .home-stat-n{font-size:32px;}
+}
+@media(max-width:768px){
+  .pc-sidenav{display:none;}
+  .pc-topbar{display:none;}
+  .pc-main{margin-left:0;}
+}
+@media(max-width:480px){
+  .quick-grid{grid-template-columns:repeat(2,1fr);}
+  .part-grid{grid-template-columns:repeat(3,1fr);}
+  .set-row{grid-template-columns:28px 1fr 1fr 32px;}
+  .home-stats-row{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- PC サイドナビ -->
+<nav class="pc-sidenav" id="pc-sidenav" style="display:none">
+  <div class="pc-sidenav-logo">
+    <div class="pc-logo-text">💪 WORKOUT</div>
+  </div>
+  <div class="pc-nav-section">メイン</div>
+  <button class="pc-nav-btn" onclick="goScreen('s-home')"><span class="nav-icon">🏠</span>ホーム</button>
+  <button class="pc-nav-btn" onclick="goScreen('s-record')"><span class="nav-icon">📝</span>トレーニング記録</button>
+  <button class="pc-nav-btn" onclick="goScreen('s-history')"><span class="nav-icon">📅</span>履歴</button>
+  <div class="pc-nav-section">分析</div>
+  <button class="pc-nav-btn" onclick="goScreen('s-progress')"><span class="nav-icon">📈</span>成長グラフ</button>
+  <button class="pc-nav-btn" onclick="goScreen('s-goals')"><span class="nav-icon">🎯</span>目標管理</button>
+  <div class="pc-nav-section">管理</div>
+  <button class="pc-nav-btn" onclick="goScreen('s-auto-menu')"><span class="nav-icon">🤖</span>自動メニュー生成</button>
+  <button class="pc-nav-btn" onclick="goScreen('s-exercises')"><span class="nav-icon">🏋️</span>種目管理</button>
+  <button class="pc-nav-btn" onclick="goScreen('s-templates')"><span class="nav-icon">📋</span>メニューテンプレート</button>
+  <div class="pc-nav-bottom">
+    <button class="pc-nav-btn" onclick="goScreen('s-backup')"><span class="nav-icon">💾</span>バックアップ</button>
+    <button class="pc-nav-btn" onclick="openSettingsModal()"><span class="nav-icon">⚙️</span>設定</button>
+  </div>
+</nav>
+
+<div class="pc-main" id="pc-main">
+<!-- PC トップバー -->
+<div class="pc-topbar" id="pc-topbar" style="display:none">
+  <div class="pc-topbar-title" id="pc-topbar-title">🏠 HOME</div>
+  <div class="pc-topbar-actions">
+    <button class="pc-topbar-btn" onclick="goScreen('s-backup')">💾 バックアップ</button>
+    <button class="pc-topbar-btn" onclick="openSettingsModal()">⚙️ 設定</button>
+  </div>
+</div>
+
+<!-- ════════ HOME ════════ -->
+<div id="s-home" class="screen active">
+  <div class="home-wrap">
+    <div class="home-topbar">
+      <div class="home-topbar-inner">
+        <div class="home-logo"><span style="font-size:22px">💪</span><span class="home-logo-text">WORKOUT</span></div>
+        <div class="home-topbar-actions">
+          <button class="topbar-btn" onclick="goScreen('s-backup')">💾</button>
+          <button class="topbar-btn" onclick="openSettingsModal()">⚙️</button>
+        </div>
+      </div>
+    </div>
+    <div class="home-banner">
+      <div class="home-greeting" id="home-greeting">おはようございます 👋</div>
+      <div class="home-title-lg">TODAY'S WORKOUT</div>
+      <div class="home-stats-row">
+        <div class="home-stat"><div class="home-stat-n" id="stat-total-sessions">0</div><div class="home-stat-l">総セッション</div></div>
+        <div class="home-stat"><div class="home-stat-n" id="stat-streak">0</div><div class="home-stat-l">連続日数🔥</div></div>
+        <div class="home-stat"><div class="home-stat-n" id="stat-pb">0</div><div class="home-stat-l">PB達成数</div></div>
+      </div>
+    </div>
+    <div class="home-body">
+      <div class="quick-grid" style="margin-bottom:14px">
+        <div class="quick-tile" onclick="goScreen('s-record')"><div class="qt-icon">📝</div><div class="qt-label">記録する</div><div class="qt-sub">今日のトレーニング</div></div>
+        <div class="quick-tile" onclick="goScreen('s-auto-menu')" style="border-color:rgba(249,115,22,0.4);background:rgba(249,115,22,0.05)"><div class="qt-icon">🤖</div><div class="qt-label">自動生成</div><div class="qt-sub">メニューをAI作成</div></div>
+        <div class="quick-tile" onclick="goScreen('s-templates')"><div class="qt-icon">📋</div><div class="qt-label">テンプレート</div><div class="qt-sub">メニューから開始</div></div>
+        <div class="quick-tile" onclick="goScreen('s-progress')"><div class="qt-icon">📈</div><div class="qt-label">成長グラフ</div><div class="qt-sub">重量・回数の推移</div></div>
+        <div class="quick-tile" onclick="goScreen('s-goals')"><div class="qt-icon">🎯</div><div class="qt-label">目標管理</div><div class="qt-sub">PB・目標設定</div></div>
+        <div class="quick-tile" onclick="goScreen('s-exercises')"><div class="qt-icon">🏋️</div><div class="qt-label">種目管理</div><div class="qt-sub">追加・編集</div></div>
+      </div>
+
+      <div class="home-section-title">活動履歴（過去12週）</div>
+      <div class="heatmap-card">
+        <div class="heatmap-title">
+          <span>ヒートマップ</span>
+          <span class="streak-badge" id="home-streak-badge">🔥 0日連続</span>
+        </div>
+        <div class="heatmap-grid" id="heatmap-grid"></div>
+        <div class="heatmap-legend">
+          <span>少</span>
+          <div class="heatmap-legend-cell hc-0"></div>
+          <div class="heatmap-legend-cell hc-1"></div>
+          <div class="heatmap-legend-cell hc-2"></div>
+          <div class="heatmap-legend-cell hc-3"></div>
+          <div class="heatmap-legend-cell hc-4"></div>
+          <span>多</span>
+        </div>
+      </div>
+
+      <div class="home-section-title">最近のトレーニング</div>
+      <div id="home-recent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ RECORD ════════ -->
+<div id="s-record" class="screen">
+  <div class="hdr"><span class="hdr-t">📝 トレーニング記録</span><button class="hdr-back" onclick="goScreen('s-home')">← ホーム</button></div>
+  <div class="cnt">
+    <div class="card">
+      <div class="fg"><label class="fl">ワークアウト名</label><input class="fi" id="rec-name" placeholder="例：胸の日、全身トレーニング..."></div>
+      <div class="fg"><label class="fl">日付</label><input class="fi" id="rec-date" type="date"></div>
+      <div class="fg"><label class="fl">メモ（任意）</label><textarea class="fta" id="rec-memo" placeholder="今日の調子、意識したポイントなど..." style="min-height:55px"></textarea></div>
+    </div>
+
+    <div id="exercise-list"></div>
+
+    <div class="add-exercise-area" onclick="openExerciseModal()">
+      <div class="aex-icon">＋</div>
+      <div class="aex-text">種目を追加</div>
+    </div>
+
+    <!-- タイマー設定 -->
+    <div class="card">
+      <div class="card-t" style="margin-bottom:10px">⏱ 休憩タイマー</div>
+      <div class="btn-row">
+        <button class="btn btn-g btn-sm" onclick="startTimer(30)">30秒</button>
+        <button class="btn btn-g btn-sm" onclick="startTimer(60)">1分</button>
+        <button class="btn btn-g btn-sm" onclick="startTimer(90)">1分30秒</button>
+        <button class="btn btn-g btn-sm" onclick="startTimer(120)">2分</button>
+        <button class="btn btn-g btn-sm" onclick="startTimer(180)">3分</button>
+      </div>
+    </div>
+
+    <button class="btn btn-p btn-lg btn-full" onclick="saveWorkout()">💾 ワークアウトを保存</button>
+  </div>
+</div>
+
+<!-- ════════ HISTORY ════════ -->
+<div id="s-history" class="screen">
+  <div class="hdr"><span class="hdr-t">📅 履歴</span><button class="hdr-back" onclick="goScreen('s-home')">← ホーム</button></div>
+  <div class="cnt">
+    <input class="fi" id="hist-search" placeholder="🔍 種目名・ワークアウト名で検索..." oninput="renderHistory()" style="margin-bottom:13px">
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<!-- ════════ PROGRESS ════════ -->
+<div id="s-progress" class="screen">
+  <div class="hdr"><span class="hdr-t">📈 成長グラフ</span><button class="hdr-back" onclick="goScreen('s-home')">← ホーム</button></div>
+  <div class="cnt">
+    <div class="card">
+      <div class="card-t" style="margin-bottom:10px">種目を選択</div>
+      <div class="prog-exercise-sel" id="prog-ex-sel"></div>
+    </div>
+    <div id="progress-content"></div>
+  </div>
+</div>
+
+<!-- ════════ GOALS ════════ -->
+<div id="s-goals" class="screen">
+  <div class="hdr"><span class="hdr-t">🎯 目標管理</span><button class="hdr-back" onclick="goScreen('s-home')">← ホーム</button></div>
+  <div class="cnt">
+    <button class="btn btn-p btn-full" style="margin-bottom:13px" onclick="openGoalModal()">＋ 目標を追加</button>
+    <div id="goals-list"></div>
+  </div>
+</div>
+
+
+<!-- ════════ EXERCISE MANAGE ════════ -->
+<div id="s-exercises" class="screen">
+  <div class="hdr"><span class="hdr-t">🏋️ 種目管理</span><button class="hdr-back" onclick="goScreen('s-home')">← ホーム</button></div>
+  <div class="cnt">
+    <button class="btn btn-p btn-full" style="margin-bottom:13px" onclick="openAddExerciseManageModal()">＋ 新しい種目を追加</button>
+    <input class="fi" id="exmanage-search" placeholder="🔍 種目名・部位で検索..." oninput="renderExerciseManage()" style="margin-bottom:10px">
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px" id="exmanage-filter"></div>
+    <div id="exercise-manage-list"></div>
+  </div>
+</div>
+
+<!-- ════════ TEMPLATES ════════ -->
+<div id="s-templates" class="screen">
+  <div class="hdr"><span class="hdr-t">📋 テンプレート</span><button class="hdr-back" onclick="goScreen('s-home')">← ホーム</button></div>
+  <div class="cnt">
+    <button class="btn btn-p btn-full" style="margin-bottom:13px" onclick="openTemplateModal()">＋ テンプレートを作成</button>
+    <div id="template-list"></div>
+  </div>
+</div>
+
+
+<!-- ════════ AUTO MENU ════════ -->
+<div id="s-auto-menu" class="screen">
+  <div class="hdr"><span class="hdr-t">🤖 自動メニュー生成</span><button class="hdr-back" onclick="goScreen('s-home')">← ホーム</button></div>
+  <div class="cnt">
+
+    <!-- STEP 1: 時間 -->
+    <div class="card">
+      <div class="card-t">⏱ STEP 1｜トレーニング時間</div>
+      <div class="card-s">今日使える時間を選んでください</div>
+      <div class="time-sel-row">
+        <div class="time-sel-btn sel" id="time-btn-30" onclick="selectTime(30)">
+          <div class="tsb-time">30</div>
+          <div class="tsb-label">分 ／ 3〜4種目</div>
+        </div>
+        <div class="time-sel-btn" id="time-btn-60" onclick="selectTime(60)">
+          <div class="tsb-time">60</div>
+          <div class="tsb-label">分 ／ 5〜7種目</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: レベル -->
+    <div class="card">
+      <div class="card-t">💪 STEP 2｜経験レベル</div>
+      <div class="card-s">あなたのトレーニング歴に合わせて負荷を調整します</div>
+      <div class="level-row">
+        <div class="level-btn sel" id="level-btn-beginner" onclick="selectLevel('beginner')">
+          <div class="lb-icon">🌱</div>
+          <div class="lb-label">初心者<br><span style="font-size:9px;font-weight:400">〜6ヶ月</span></div>
+        </div>
+        <div class="level-btn" id="level-btn-intermediate" onclick="selectLevel('intermediate')">
+          <div class="lb-icon">🔥</div>
+          <div class="lb-label">中級者<br><span style="font-size:9px;font-weight:400">6ヶ月〜2年</span></div>
+        </div>
+        <div class="level-btn" id="level-btn-advanced" onclick="selectLevel('advanced')">
+          <div class="lb-icon">⚡</div>
+          <div class="lb-label">上級者<br><span style="font-size:9px;font-weight:400">2年以上</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: 重点部位 -->
+    <div class="card">
+      <div class="card-t">🎯 STEP 3｜重点部位（複数選択可）</div>
+      <div class="card-s">鍛えたい部位を選んでください。「全身」はバランス重視です</div>
+      <div class="focus-grid" id="focus-grid"></div>
+    </div>
+
+    <!-- 生成ボタン -->
+    <button class="btn btn-p btn-lg btn-full" onclick="generateMenu()" style="margin-bottom:13px">
+      ⚡ メニューを自動生成する
+    </button>
+
+    <!-- 生成結果 -->
+    <div id="generated-result"></div>
+
+  </div>
+</div>
+
+<!-- ════════ BACKUP ════════ -->
+<div id="s-backup" class="screen">
+  <div class="hdr"><span class="hdr-t">💾 バックアップ</span><button class="hdr-back" onclick="goScreen('s-home')">← ホーム</button></div>
+  <div class="cnt">
+    <div class="backup-item">
+      <div class="backup-item-title">📤 エクスポート</div>
+      <div class="backup-item-desc">全データをJSONファイルで保存します。</div>
+      <button class="btn btn-p btn-full" onclick="exportData()">JSONをダウンロード</button>
+    </div>
+    <div class="backup-item">
+      <div class="backup-item-title">📥 インポート</div>
+      <div class="backup-item-desc">⚠️ 現在のデータは上書きされます。</div>
+      <div class="backup-drop" onclick="document.getElementById('import-input').click()">
+        <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(this)">
+        <div style="font-size:28px;margin-bottom:6px">📁</div>
+        <div style="font-size:13px;color:var(--text2)">クリックしてJSONファイルを選択</div>
+      </div>
+    </div>
+    <div class="backup-item">
+      <div class="backup-item-title">📊 データ概要</div>
+      <div id="backup-summary"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ MODALS ════════ -->
+
+<!-- 種目選択モーダル（記録時） -->
+<div class="modal-bg" id="modal-exercise">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3>種目を追加</h3>
+    <input class="fi" id="exdb-search" placeholder="🔍 種目名で検索..." oninput="renderExDB()" style="margin-bottom:10px">
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px" id="exdb-part-filter"></div>
+    <div id="exdb-list" style="max-height:320px;overflow-y:auto;margin-bottom:12px"></div>
+    <div style="border-top:1px solid var(--border);padding-top:12px">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px">種目が見つからない場合</div>
+      <button class="btn btn-g btn-full btn-sm" onclick="closeModals();openAddExerciseManageModal(true)">＋ 新しい種目を登録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 種目追加・編集モーダル（管理用・人体図付き） -->
+<div class="modal-bg" id="modal-exercise-manage">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModalExManage()">✕</button>
+    <h3 id="exmanage-modal-title">新しい種目を追加</h3>
+
+    <div class="fg">
+      <label class="fl">種目名</label>
+      <input class="fi" id="exmanage-name" placeholder="例：インクラインダンベルプレス">
+    </div>
+
+    <!-- 人体図による部位選択 -->
+    <div class="body-map-modal">
+      <div class="body-map-modal-title">
+        <span>効く部位を選択（タップで複数選択可）</span>
+        <span style="font-size:10px;color:var(--text3)">前面 ／ 背面</span>
+      </div>
+      <div class="body-map-wrap">
+        <!-- 前面 -->
+        <div class="body-map-side">
+          <div class="body-map-label">前面 FRONT</div>
+          <svg class="body-map-svg" viewBox="0 0 120 260" xmlns="http://www.w3.org/2000/svg" id="bodymap-front">
+            <!-- 頭 -->
+            <ellipse cx="60" cy="22" rx="18" ry="20" fill="#334155" stroke="#475569" stroke-width="1"/>
+            <text x="60" y="27" text-anchor="middle" font-size="8" fill="#94a3b8">頭</text>
+            <!-- 首 -->
+            <rect x="53" y="40" width="14" height="12" rx="3" fill="#334155" stroke="#475569" stroke-width="1"/>
+            <!-- 胸（chest） -->
+            <path id="bm-front-chest" class="body-part-path" d="M30,52 L90,52 L88,95 L32,95 Z" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('chest')" data-part="chest"/>
+            <text x="60" y="76" text-anchor="middle" font-size="8" fill="#94a3b8" pointer-events="none">胸</text>
+            <!-- 肩（shoulder）左右 -->
+            <ellipse id="bm-front-shoulder-l" class="body-part-path" cx="22" cy="68" rx="12" ry="18" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('shoulder')" data-part="shoulder"/>
+            <ellipse id="bm-front-shoulder-r" class="body-part-path" cx="98" cy="68" rx="12" ry="18" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('shoulder')" data-part="shoulder"/>
+            <text x="60" y="55" text-anchor="middle" font-size="7" fill="#94a3b8" pointer-events="none">肩</text>
+            <!-- 腕（arm）左右 -->
+            <rect id="bm-front-arm-l" class="body-part-path" x="8" y="86" width="14" height="60" rx="6" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('arm')" data-part="arm"/>
+            <rect id="bm-front-arm-r" class="body-part-path" x="98" y="86" width="14" height="60" rx="6" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('arm')" data-part="arm"/>
+            <text x="60" y="120" text-anchor="middle" font-size="7" fill="#94a3b8" pointer-events="none">腕</text>
+            <!-- 体幹/腹（core） -->
+            <path id="bm-front-core" class="body-part-path" d="M33,95 L87,95 L85,145 L35,145 Z" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('core')" data-part="core"/>
+            <text x="60" y="123" text-anchor="middle" font-size="8" fill="#94a3b8" pointer-events="none">体幹</text>
+            <!-- 脚（legs）左右 -->
+            <rect id="bm-front-legs-l" class="body-part-path" x="33" y="145" width="24" height="90" rx="8" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('legs')" data-part="legs"/>
+            <rect id="bm-front-legs-r" class="body-part-path" x="63" y="145" width="24" height="90" rx="8" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('legs')" data-part="legs"/>
+            <text x="60" y="195" text-anchor="middle" font-size="8" fill="#94a3b8" pointer-events="none">脚</text>
+            <!-- 前腕 -->
+            <rect x="8" y="148" width="14" height="48" rx="6" fill="#283548" stroke="#475569" stroke-width="1"/>
+            <rect x="98" y="148" width="14" height="48" rx="6" fill="#283548" stroke="#475569" stroke-width="1"/>
+            <!-- 有酸素ラベル（全身） -->
+            <text x="60" y="248" text-anchor="middle" font-size="7" fill="#64748b" pointer-events="none">有酸素→全身</text>
+          </svg>
+        </div>
+        <!-- 背面 -->
+        <div class="body-map-side">
+          <div class="body-map-label">背面 BACK</div>
+          <svg class="body-map-svg" viewBox="0 0 120 260" xmlns="http://www.w3.org/2000/svg" id="bodymap-back">
+            <!-- 頭 -->
+            <ellipse cx="60" cy="22" rx="18" ry="20" fill="#334155" stroke="#475569" stroke-width="1"/>
+            <!-- 首 -->
+            <rect x="53" y="40" width="14" height="12" rx="3" fill="#334155" stroke="#475569" stroke-width="1"/>
+            <!-- 背中（back） -->
+            <path id="bm-back-back" class="body-part-path" d="M30,52 L90,52 L88,145 L32,145 Z" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('back')" data-part="back"/>
+            <text x="60" y="100" text-anchor="middle" font-size="8" fill="#94a3b8" pointer-events="none">背中</text>
+            <!-- 肩（shoulder）後ろ -->
+            <ellipse id="bm-back-shoulder-l" class="body-part-path" cx="22" cy="68" rx="12" ry="18" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('shoulder')" data-part="shoulder"/>
+            <ellipse id="bm-back-shoulder-r" class="body-part-path" cx="98" cy="68" rx="12" ry="18" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('shoulder')" data-part="shoulder"/>
+            <!-- 腕後ろ（三頭筋など） -->
+            <rect id="bm-back-arm-l" class="body-part-path" x="8" y="86" width="14" height="60" rx="6" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('arm')" data-part="arm"/>
+            <rect id="bm-back-arm-r" class="body-part-path" x="98" y="86" width="14" height="60" rx="6" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('arm')" data-part="arm"/>
+            <!-- 臀部・ハム（legs） -->
+            <path id="bm-back-legs-l" class="body-part-path" d="M33,145 L57,145 L55,235 L35,235 Z" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('legs')" data-part="legs"/>
+            <path id="bm-back-legs-r" class="body-part-path" d="M63,145 L87,145 L85,235 L65,235 Z" fill="#1e3a5f" stroke="#475569" stroke-width="1" onclick="toggleBodyPart('legs')" data-part="legs"/>
+            <text x="60" y="190" text-anchor="middle" font-size="8" fill="#94a3b8" pointer-events="none">脚</text>
+            <!-- 前腕 -->
+            <rect x="8" y="148" width="14" height="48" rx="6" fill="#283548" stroke="#475569" stroke-width="1"/>
+            <rect x="98" y="148" width="14" height="48" rx="6" fill="#283548" stroke="#475569" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px">選択中の部位：</div>
+      <div class="selected-parts-row" id="selected-parts-chips">
+        <span style="font-size:11px;color:var(--text3)">部位をタップして選択してください</span>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="fl">メモ・コツ（任意）</label>
+      <textarea class="fta" id="exmanage-memo" placeholder="フォームのコツ、注意点など..." style="min-height:55px"></textarea>
+    </div>
+
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-p btn-lg" style="flex:1" onclick="saveExerciseManage()">保存</button>
+      <button class="btn btn-danger btn-lg" id="exmanage-del-btn" style="display:none;flex-shrink:0" onclick="deleteExerciseManage()">削除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 目標モーダル -->
+<div class="modal-bg" id="modal-goal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3 id="goal-modal-title">目標を追加</h3>
+    <div class="fg"><label class="fl">種目名</label><input class="fi" id="goal-exercise" placeholder="例：ベンチプレス"></div>
+    <div class="fg"><label class="fl">目標の種類</label>
+      <select class="fsel" id="goal-type">
+        <option value="weight">目標重量（kg）</option>
+        <option value="reps">目標回数</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">現在の値</label><input class="fi" id="goal-current" type="number" placeholder="0"></div>
+    <div class="fg"><label class="fl">目標値</label><input class="fi" id="goal-target" type="number" placeholder="100"></div>
+    <button class="btn btn-p btn-full" onclick="saveGoal()">保存</button>
+  </div>
+</div>
+
+<!-- テンプレートモーダル -->
+<div class="modal-bg" id="modal-template">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3 id="template-modal-title">テンプレートを作成</h3>
+    <div class="fg"><label class="fl">テンプレート名</label><input class="fi" id="tmpl-name" placeholder="例：胸の日・全身トレーニング"></div>
+    <div class="fg"><label class="fl">種目（カンマ区切り）</label><input class="fi" id="tmpl-exercises" placeholder="例：ベンチプレス, ダンベルフライ, ディップス"></div>
+    <div class="fg"><label class="fl">メモ</label><textarea class="fta" id="tmpl-memo" placeholder="セット数の目安など..." style="min-height:55px"></textarea></div>
+    <button class="btn btn-p btn-full" onclick="saveTemplate()">保存</button>
+  </div>
+</div>
+
+<!-- 設定モーダル -->
+<div class="modal-bg" id="modal-settings">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3>設定</h3>
+    <div class="fg"><label class="fl">アプリ名</label><input class="fi" id="settings-name" placeholder="WORKOUT"></div>
+    <button class="btn btn-p btn-full" onclick="saveSettings()">保存</button>
+  </div>
+</div>
+
+<!-- 履歴詳細モーダル -->
+<div class="modal-bg" id="modal-hist-detail">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3 id="hist-detail-title">詳細</h3>
+    <div id="hist-detail-content"></div>
+    <div style="display:flex;gap:9px;margin-top:13px">
+      <button class="btn btn-g" style="flex:1" onclick="loadTemplateToRecord()">📝 このメニューで記録</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteWorkout()">削除</button>
+    </div>
+  </div>
+</div>
+
+<!-- タイマーバー -->
+<div class="timer-bar" id="timer-bar">
+  <div class="timer-bar-inner">
+    <div class="timer-display" id="timer-display">1:00</div>
+    <div class="timer-label">休憩タイマー</div>
+    <div class="timer-presets">
+      <button class="timer-preset" onclick="startTimer(30)">30s</button>
+      <button class="timer-preset" onclick="startTimer(60)">1m</button>
+      <button class="timer-preset" onclick="startTimer(90)">90s</button>
+    </div>
+    <button class="timer-btn" onclick="stopTimer()">✕</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════
+// localStorage
+// ══════════════════════════════════
+var LS = 'workout_v1_';
+function lsGet(k,fb){try{var v=localStorage.getItem(LS+k);return v!==null?JSON.parse(v):fb;}catch(e){return fb;}}
+function lsSet(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));}catch(e){}}
+
+// ══════════════════════════════════
+// DEFAULT DATA
+// ══════════════════════════════════
+var EXERCISE_DB = [
+  // 胸
+  {name:'ベンチプレス',part:'chest'},{name:'インクラインベンチプレス',part:'chest'},
+  {name:'ダンベルフライ',part:'chest'},{name:'ディップス',part:'chest'},
+  {name:'プッシュアップ',part:'chest'},{name:'ケーブルクロスオーバー',part:'chest'},
+  // 背中
+  {name:'デッドリフト',part:'back'},{name:'懸垂（チンアップ）',part:'back'},
+  {name:'ラットプルダウン',part:'back'},{name:'ベントオーバーロウ',part:'back'},
+  {name:'シーテッドロウ',part:'back'},{name:'Tバーロウ',part:'back'},
+  // 脚
+  {name:'スクワット',part:'legs'},{name:'レッグプレス',part:'legs'},
+  {name:'ルーマニアンデッドリフト',part:'legs'},{name:'レッグカール',part:'legs'},
+  {name:'レッグエクステンション',part:'legs'},{name:'カーフレイズ',part:'legs'},
+  {name:'ランジ',part:'legs'},{name:'ブルガリアンスクワット',part:'legs'},
+  // 肩
+  {name:'ショルダープレス',part:'shoulder'},{name:'サイドレイズ',part:'shoulder'},
+  {name:'フロントレイズ',part:'shoulder'},{name:'フェイスプル',part:'shoulder'},
+  {name:'アーノルドプレス',part:'shoulder'},
+  // 腕
+  {name:'バーベルカール',part:'arm'},{name:'ダンベルカール',part:'arm'},
+  {name:'ハンマーカール',part:'arm'},{name:'トライセプスプレスダウン',part:'arm'},
+  {name:'スカルクラッシャー',part:'arm'},{name:'ナローグリップベンチ',part:'arm'},
+  // 体幹
+  {name:'プランク',part:'core'},{name:'クランチ',part:'core'},
+  {name:'レッグレイズ',part:'core'},{name:'ロシアンツイスト',part:'core'},
+  {name:'アブローラー',part:'core'},
+  // 有酸素
+  {name:'ランニング',part:'cardio'},{name:'自転車',part:'cardio'},
+  {name:'縄跳び',part:'cardio'},{name:'ウォーキング',part:'cardio'},
+  {name:'水泳',part:'cardio'},{name:'HIIT',part:'cardio'},
+];
+
+var PART_LABEL = {chest:'胸',back:'背中',legs:'脚',shoulder:'肩',arm:'腕',core:'体幹',cardio:'有酸素',other:'その他'};
+var PART_ICON  = {chest:'🏋️',back:'🦾',legs:'🦵',shoulder:'💪',arm:'💪',core:'🔥',cardio:'🏃',other:'⚡'};
+
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+var appSettings;
+var workouts, goals, templates;
+var currentExercises = [];   // 記録中の種目
+var exdbPartFilter = 'all';
+var histDetailIdx = null;
+var goalEditIdx = null;
+var templateEditIdx = null;
+var timerInterval = null;
+var timerSeconds = 0;
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+function init() {
+  appSettings = lsGet('settings', {name:'WORKOUT'});
+  workouts    = lsGet('workouts', []);
+  goals       = lsGet('goals', []);
+  templates   = lsGet('templates', getDefaultTemplates());
+  document.title = appSettings.name;
+  applyLayout();
+  renderHome();
+  updateGreeting();
+  // 今日の日付をデフォルトに
+  var d = document.getElementById('rec-date');
+  if(d) d.value = todayStr();
+}
+
+function getDefaultTemplates() {
+  return [
+    {name:'胸の日', exercises:'ベンチプレス, インクラインベンチプレス, ダンベルフライ, ディップス', memo:'各4セット。休憩90秒。', id: Date.now()},
+    {name:'背中の日', exercises:'デッドリフト, 懸垂（チンアップ）, ラットプルダウン, ベントオーバーロウ', memo:'各3〜4セット。', id: Date.now()+1},
+    {name:'脚の日', exercises:'スクワット, レッグプレス, ルーマニアンデッドリフト, カーフレイズ', memo:'脚は高ボリュームで。', id: Date.now()+2},
+  ];
+}
+
+// ══════════════════════════════════
+// SCREEN NAV
+// ══════════════════════════════════
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='s-home') renderHome();
+  if(id==='s-history') renderHistory();
+  if(id==='s-progress') renderProgress();
+  if(id==='s-goals') renderGoals();
+  if(id==='s-templates') renderTemplates();
+  if(id==='s-backup') renderBackupSummary();
+  if(id==='s-auto-menu'){ initAutoMenu(); }
+  if(id==='s-exercises'){ renderExerciseManage(); renderExManageFilter('all'); }
+  if(id==='s-record'){ currentExercises=[]; renderExerciseList(); document.getElementById('rec-date').value=todayStr(); }
+  if(isPC()){
+    var titles={'s-home':'HOME','s-record':'RECORD','s-history':'HISTORY','s-progress':'PROGRESS','s-goals':'GOALS','s-templates':'TEMPLATES','s-backup':'BACKUP','s-auto-menu':'AUTO MENU','s-exercises':'EXERCISES'};
+    var t=document.getElementById('pc-topbar-title');
+    if(t) t.textContent = titles[id]||'';
+  }
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal-bg').forEach(function(m){m.classList.remove('open');});
+}
+
+// ══════════════════════════════════
+// HOME
+// ══════════════════════════════════
+function updateGreeting() {
+  var h = new Date().getHours();
+  var g = h<12?'おはようございます 🌅':h<17?'こんにちは ☀️':'お疲れさまです 🌙';
+  var el=document.getElementById('home-greeting');
+  if(el) el.textContent=g;
+}
+
+function renderHome() {
+  // 統計
+  document.getElementById('stat-total-sessions').textContent = workouts.length;
+  var streak = calcStreak();
+  document.getElementById('stat-streak').textContent = streak;
+  var pbCount = goals.filter(function(g){ return calcGoalPct(g) >= 100; }).length;
+  document.getElementById('stat-pb').textContent = pbCount;
+  var sb = document.getElementById('home-streak-badge');
+  if(sb) sb.textContent = '🔥 ' + streak + '日連続';
+
+  renderHeatmap();
+  renderRecent();
+}
+
+function calcStreak() {
+  if(!workouts.length) return 0;
+  var dates = workouts.map(function(w){ return w.date; });
+  dates = [...new Set(dates)].sort().reverse();
+  var streak = 0;
+  var today = todayStr();
+  var cur = today;
+  for(var i=0;i<dates.length;i++){
+    if(dates[i]===cur){ streak++; cur=prevDay(cur); }
+    else if(dates[i]<cur) break;
+  }
+  return streak;
+}
+
+function renderHeatmap() {
+  var el=document.getElementById('heatmap-grid');
+  if(!el) return;
+  var dateMap={};
+  workouts.forEach(function(w){
+    var ex=w.exercises?w.exercises.length:0;
+    dateMap[w.date]=(dateMap[w.date]||0)+ex;
+  });
+  var today=new Date();
+  var html='';
+  // 12週=84日
+  var startDate=new Date(today);
+  startDate.setDate(startDate.getDate()-83);
+  // 週の開始を調整
+  while(startDate.getDay()!==0) startDate.setDate(startDate.getDate()-1);
+
+  var cur=new Date(startDate);
+  while(cur<=today){
+    html+='<div class="heatmap-week">';
+    for(var d=0;d<7;d++){
+      var ds=cur.getFullYear()+'/'+String(cur.getMonth()+1).padStart(2,'0')+'/'+String(cur.getDate()).padStart(2,'0');
+      var cnt=dateMap[ds]||0;
+      var cls=cnt===0?'hc-0':cnt<=2?'hc-1':cnt<=4?'hc-2':cnt<=6?'hc-3':'hc-4';
+      html+='<div class="heatmap-cell '+cls+'" title="'+ds+' ('+cnt+'種目)"></div>';
+      cur.setDate(cur.getDate()+1);
+    }
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+
+function renderRecent() {
+  var el=document.getElementById('home-recent');
+  if(!el) return;
+  var recent=workouts.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).slice(0,5);
+  if(!recent.length){ el.innerHTML='<div style="text-align:center;padding:28px;color:var(--text3)">トレーニングを記録しましょう！</div>'; return; }
+  var html='';
+  recent.forEach(function(w,i){
+    var vol=calcVolume(w);
+    var icon=w.exercises&&w.exercises[0]?PART_ICON[w.exercises[0].part]||'💪':'💪';
+    html+='<div class="recent-item" onclick="openHistDetail('+getWorkoutIdx(w)+')">';
+    html+='<div class="recent-icon">'+icon+'</div>';
+    html+='<div class="recent-info"><div class="recent-name">'+w.name+'</div>';
+    html+='<div class="recent-meta">'+w.date+' ／ '+((w.exercises||[]).length)+'種目</div></div>';
+    html+='<div class="recent-vol">'+(vol>0?vol+'kg':'−')+'</div>';
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+function getWorkoutIdx(w){ return workouts.indexOf(w); }
+
+function calcVolume(w){
+  var vol=0;
+  (w.exercises||[]).forEach(function(ex){
+    (ex.sets||[]).forEach(function(s){
+      var kg=parseFloat(s.weight)||0;
+      var reps=parseInt(s.reps)||0;
+      vol+=kg*reps;
+    });
+  });
+  return Math.round(vol);
+}
+
+// ══════════════════════════════════
+// RECORD
+// ══════════════════════════════════
+function renderExerciseList() {
+  var el=document.getElementById('exercise-list');
+  if(!el) return;
+  if(!currentExercises.length){ el.innerHTML=''; return; }
+  var html='';
+  currentExercises.forEach(function(ex,ei){
+    var partClass='part-'+ex.part;
+    html+='<div class="exercise-row">';
+    var exAllData = getAllExercises().find(function(e){ return e.name===ex.name; });
+    var exParts = exAllData && exAllData.parts ? exAllData.parts : [ex.part];
+    html+='<div class="exercise-name-row">';
+    html+='<span class="exdb-part '+partClass+'" style="font-size:10px;padding:2px 8px;border-radius:99px;font-weight:700">'+PART_LABEL[ex.part]+'</span>';
+    html+='<span class="exercise-name">'+ex.name+'</span>';
+    html+=renderMiniBodyMap(exParts);
+    html+='<button class="ex-remove-btn" onclick="removeExercise('+ei+')">✕</button>';
+    html+='</div>';
+    // セットヘッダー
+    html+='<div style="display:grid;grid-template-columns:32px 1fr 1fr 36px;gap:7px;margin-bottom:5px">';
+    html+='<div style="font-size:10px;color:var(--text3);text-align:center">SET</div>';
+    html+='<div style="font-size:10px;color:var(--text3);text-align:center">重量(kg)</div>';
+    html+='<div style="font-size:10px;color:var(--text3);text-align:center">回数</div>';
+    html+='<div></div></div>';
+    // セット
+    (ex.sets||[{weight:'',reps:'',done:false}]).forEach(function(s,si){
+      html+='<div class="set-row">';
+      html+='<div class="set-num">'+(si+1)+'</div>';
+      html+='<input class="set-input" type="number" placeholder="0" value="'+s.weight+'" onchange="updateSet('+ei+','+si+',\'weight\',this.value)">';
+      html+='<input class="set-input" type="number" placeholder="0" value="'+s.reps+'" onchange="updateSet('+ei+','+si+',\'reps\',this.value)">';
+      html+='<button class="set-done'+(s.done?' checked':'')+'" onclick="toggleSetDone('+ei+','+si+')">'+(s.done?'✓':'')+'</button>';
+      html+='</div>';
+    });
+    html+='<button class="add-set-btn" onclick="addSet('+ei+')">＋ セットを追加</button>';
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+function openExerciseModal() {
+  exdbPartFilter='all';
+  document.getElementById('exdb-search').value='';
+  renderExDB();
+  renderExDBPartFilter();
+  document.getElementById('custom-exercise-name').value='';
+  document.getElementById('modal-exercise').classList.add('open');
+}
+
+function renderExDBPartFilter() {
+  var parts=['all','chest','back','legs','shoulder','arm','core','cardio','other'];
+  var labels={all:'すべて',chest:'胸',back:'背中',legs:'脚',shoulder:'肩',arm:'腕',core:'体幹',cardio:'有酸素',other:'その他'};
+  var html='';
+  parts.forEach(function(p){
+    html+='<button class="btn btn-g btn-sm'+(exdbPartFilter===p?' btn-p':'')+'" onclick="exdbPartFilter=\''+p+'\';renderExDBPartFilter();renderExDB()" style="padding:4px 9px;font-size:11px">'+labels[p]+'</button>';
+  });
+  document.getElementById('exdb-part-filter').innerHTML=html;
+}
+
+function renderExDB() {
+  var kw=(document.getElementById('exdb-search').value||'').toLowerCase();
+  var list=getAllExercises().filter(function(e){
+    if(exdbPartFilter!=='all'&&e.part!==exdbPartFilter) return false;
+    if(kw&&e.name.toLowerCase().indexOf(kw)<0) return false;
+    return true;
+  });
+  var html='';
+  list.forEach(function(e){
+    var partClass='part-'+e.part;
+    html+='<div class="exdb-item" onclick="selectExDB(\''+e.name+'\',\''+e.part+'\')">';
+    html+='<span class="exdb-part '+partClass+'">'+PART_LABEL[e.part]+'</span>';
+    html+='<span class="exdb-name">'+e.name+'</span>';
+    html+='<span class="exdb-check">✓</span>';
+    html+='</div>';
+  });
+  if(!html) html='<div style="text-align:center;padding:18px;color:var(--text3)">該当なし</div>';
+  document.getElementById('exdb-list').innerHTML=html;
+}
+
+function selectExDB(name, part) {
+  currentExercises.push({name:name, part:part, sets:[{weight:'',reps:'',done:false}]});
+  closeModals();
+  renderExerciseList();
+  showToast('➕ '+name+' を追加しました');
+}
+
+function addExercise() {
+  var name=document.getElementById('custom-exercise-name').value.trim();
+  var part=document.getElementById('custom-exercise-part').value;
+  if(!name){ showToast('種目名を入力してください'); return; }
+  // カスタム種目をDBに追加（重複チェック）
+  if(!EXERCISE_DB.find(function(e){ return e.name===name; })){
+    EXERCISE_DB.push({name:name,part:part});
+  }
+  selectExDB(name, part);
+}
+
+function removeExercise(ei) {
+  currentExercises.splice(ei,1);
+  renderExerciseList();
+}
+
+function addSet(ei) {
+  var last=currentExercises[ei].sets.slice(-1)[0]||{weight:'',reps:''};
+  currentExercises[ei].sets.push({weight:last.weight,reps:last.reps,done:false});
+  renderExerciseList();
+}
+
+function updateSet(ei,si,key,val) {
+  currentExercises[ei].sets[si][key]=val;
+}
+
+function toggleSetDone(ei,si) {
+  currentExercises[ei].sets[si].done=!currentExercises[ei].sets[si].done;
+  renderExerciseList();
+  // セット完了でタイマー提案
+  if(currentExercises[ei].sets[si].done) startTimer(90);
+}
+
+function saveWorkout() {
+  var name=document.getElementById('rec-name').value.trim()||'ワークアウト';
+  var date=document.getElementById('rec-date').value||todayStr();
+  var memo=document.getElementById('rec-memo').value.trim();
+  if(!currentExercises.length){ showToast('種目を追加してください'); return; }
+  var w={id:Date.now(), name:name, date:date, memo:memo, exercises:JSON.parse(JSON.stringify(currentExercises))};
+  workouts.push(w);
+  lsSet('workouts',workouts);
+  updateGoalsFromWorkout(w);
+  currentExercises=[];
+  renderExerciseList();
+  document.getElementById('rec-name').value='';
+  document.getElementById('rec-memo').value='';
+  showToast('💪 ワークアウトを保存しました！');
+  goScreen('s-home');
+}
+
+// ══════════════════════════════════
+// TIMER
+// ══════════════════════════════════
+function startTimer(sec) {
+  stopTimer();
+  timerSeconds=sec;
+  updateTimerDisplay();
+  document.getElementById('timer-bar').classList.add('show');
+  timerInterval=setInterval(function(){
+    timerSeconds--;
+    updateTimerDisplay();
+    if(timerSeconds<=0){
+      stopTimer();
+      showToast('⏱ 休憩終了！次のセットへ');
+    }
+  },1000);
+}
+
+function stopTimer() {
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval=null;
+  document.getElementById('timer-bar').classList.remove('show');
+}
+
+function updateTimerDisplay() {
+  var m=Math.floor(timerSeconds/60);
+  var s=timerSeconds%60;
+  document.getElementById('timer-display').textContent=m+':'+String(s).padStart(2,'0');
+}
+
+// ══════════════════════════════════
+// HISTORY
+// ══════════════════════════════════
+function renderHistory() {
+  var kw=(document.getElementById('hist-search')?document.getElementById('hist-search').value:'').toLowerCase();
+  var sorted=workouts.slice().sort(function(a,b){return b.date.localeCompare(a.date);});
+  var filtered=sorted.filter(function(w){
+    if(!kw) return true;
+    if(w.name.toLowerCase().indexOf(kw)>=0) return true;
+    return (w.exercises||[]).some(function(e){ return e.name.toLowerCase().indexOf(kw)>=0; });
+  });
+  if(!filtered.length){
+    document.getElementById('history-list').innerHTML='<div style="text-align:center;padding:36px;color:var(--text3)">記録がありません</div>';
+    return;
+  }
+  var html='';
+  filtered.forEach(function(w){
+    var idx=workouts.indexOf(w);
+    var vol=calcVolume(w);
+    var sets=0; (w.exercises||[]).forEach(function(e){ sets+=(e.sets||[]).length; });
+    html+='<div class="hist-item" onclick="openHistDetail('+idx+')">';
+    html+='<div class="hist-date">'+w.date+'</div>';
+    html+='<div class="hist-name">'+w.name+'</div>';
+    html+='<div class="hist-exercises">';
+    (w.exercises||[]).forEach(function(e){
+      html+='<span class="hist-ex-tag">'+e.name+'</span>';
+    });
+    html+='</div>';
+    html+='<div class="hist-stats">';
+    html+='<span class="hist-stat"><strong>'+(w.exercises||[]).length+'</strong>種目</span>';
+    html+='<span class="hist-stat"><strong>'+sets+'</strong>セット</span>';
+    if(vol>0) html+='<span class="hist-stat"><strong>'+vol+'</strong>kg総量</span>';
+    html+='</div></div>';
+  });
+  document.getElementById('history-list').innerHTML=html;
+}
+
+function openHistDetail(idx) {
+  histDetailIdx=idx;
+  var w=workouts[idx];
+  if(!w) return;
+  document.getElementById('hist-detail-title').textContent=w.name+' — '+w.date;
+  var html='';
+  (w.exercises||[]).forEach(function(ex){
+    var partClass='part-'+ex.part;
+    html+='<div style="margin-bottom:13px">';
+    html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">';
+    html+='<span class="exdb-part '+partClass+'" style="font-size:10px;padding:2px 8px;border-radius:99px;font-weight:700">'+PART_LABEL[ex.part]+'</span>';
+    html+='<span style="font-size:14px;font-weight:700">'+ex.name+'</span></div>';
+    html+='<div style="display:grid;grid-template-columns:32px 1fr 1fr;gap:6px;margin-bottom:4px">';
+    html+='<div style="font-size:10px;color:var(--text3);text-align:center">SET</div>';
+    html+='<div style="font-size:10px;color:var(--text3);text-align:center">重量</div>';
+    html+='<div style="font-size:10px;color:var(--text3);text-align:center">回数</div>';
+    html+='</div>';
+    (ex.sets||[]).forEach(function(s,si){
+      html+='<div style="display:grid;grid-template-columns:32px 1fr 1fr;gap:6px;margin-bottom:5px">';
+      html+='<div style="font-size:12px;font-weight:700;color:var(--text3);text-align:center">'+(si+1)+'</div>';
+      html+='<div style="font-size:14px;font-weight:700;text-align:center;background:var(--bg3);border-radius:7px;padding:6px">'+(s.weight||'−')+'<span style="font-size:10px;color:var(--text2)">kg</span></div>';
+      html+='<div style="font-size:14px;font-weight:700;text-align:center;background:var(--bg3);border-radius:7px;padding:6px">'+(s.reps||'−')+'<span style="font-size:10px;color:var(--text2)">回</span></div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  });
+  if(w.memo) html+='<div style="background:var(--bg3);border-radius:9px;padding:12px;font-size:13px;color:var(--text2);margin-top:6px">📝 '+w.memo+'</div>';
+  document.getElementById('hist-detail-content').innerHTML=html;
+  document.getElementById('modal-hist-detail').classList.add('open');
+}
+
+function loadTemplateToRecord() {
+  var w=workouts[histDetailIdx];
+  if(!w) return;
+  closeModals();
+  currentExercises=JSON.parse(JSON.stringify(w.exercises||[]));
+  // セットの入力値クリア
+  currentExercises.forEach(function(ex){
+    ex.sets=ex.sets.map(function(){ return {weight:'',reps:'',done:false}; });
+    if(!ex.sets.length) ex.sets=[{weight:'',reps:'',done:false}];
+  });
+  document.getElementById('rec-name').value=w.name;
+  document.getElementById('rec-date').value=todayStr();
+  renderExerciseList();
+  goScreen('s-record');
+  showToast('📋 メニューを読み込みました');
+}
+
+function deleteWorkout() {
+  if(!confirm('このワークアウトを削除しますか？')) return;
+  workouts.splice(histDetailIdx,1);
+  lsSet('workouts',workouts);
+  closeModals();
+  renderHistory();
+  showToast('削除しました');
+}
+
+// ══════════════════════════════════
+// PROGRESS（成長グラフ）
+// ══════════════════════════════════
+var selectedProgressEx = null;
+
+function renderProgress() {
+  // 種目一覧を収集
+  var exMap={};
+  workouts.forEach(function(w){
+    (w.exercises||[]).forEach(function(ex){
+      if(!exMap[ex.name]) exMap[ex.name]={name:ex.name,part:ex.part};
+    });
+  });
+  var exList=Object.values(exMap);
+  if(!exList.length){
+    document.getElementById('prog-ex-sel').innerHTML='<div style="color:var(--text3);font-size:13px">記録がありません</div>';
+    document.getElementById('progress-content').innerHTML='';
+    return;
+  }
+  if(!selectedProgressEx||!exMap[selectedProgressEx]) selectedProgressEx=exList[0].name;
+  var html='';
+  exList.forEach(function(e){
+    html+='<button class="prog-ex-btn'+(selectedProgressEx===e.name?' on':'')+'" onclick="selectProgressEx(\''+e.name.replace(/'/g,"\\'")+'\')" >'+e.name+'</button>';
+  });
+  document.getElementById('prog-ex-sel').innerHTML=html;
+  renderProgressGraph();
+}
+
+function selectProgressEx(name) {
+  selectedProgressEx=name;
+  renderProgress();
+}
+
+function renderProgressGraph() {
+  var el=document.getElementById('progress-content');
+  var data=[];
+  workouts.slice().sort(function(a,b){return a.date.localeCompare(b.date);}).forEach(function(w){
+    (w.exercises||[]).forEach(function(ex){
+      if(ex.name!==selectedProgressEx) return;
+      var maxWeight=0, totalReps=0;
+      (ex.sets||[]).forEach(function(s){
+        var kg=parseFloat(s.weight)||0;
+        var reps=parseInt(s.reps)||0;
+        if(kg>maxWeight) maxWeight=kg;
+        totalReps+=reps;
+      });
+      if(maxWeight>0||totalReps>0) data.push({date:w.date,weight:maxWeight,reps:totalReps});
+    });
+  });
+  if(!data.length){ el.innerHTML='<div class="card" style="text-align:center;color:var(--text3)">この種目の記録がありません</div>'; return; }
+
+  // PB
+  var pb=Math.max.apply(null,data.map(function(d){return d.weight;}));
+  var pbDate=data.filter(function(d){return d.weight===pb;})[0];
+
+  var html='';
+  if(pb>0){
+    html+='<div class="pb-banner">';
+    html+='<div class="pb-icon-big">🏆</div>';
+    html+='<div class="pb-info"><div class="pb-label">自己ベスト（最高重量）</div>';
+    html+='<div class="pb-value">'+pb+'<span style="font-size:16px;color:var(--text2)">kg</span></div>';
+    html+='<div style="font-size:11px;color:var(--text2)">'+(pbDate?pbDate.date:'')+'</div></div></div>';
+  }
+
+  // グラフ
+  html+='<div class="graph-wrap">';
+  html+='<div style="font-size:12px;color:var(--text2);margin-bottom:10px">最大重量の推移</div>';
+  html+=drawGraph(data,'weight','kg');
+  html+='</div>';
+
+  // 表
+  html+='<div class="card"><div class="card-t" style="margin-bottom:10px">記録一覧</div>';
+  html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px">';
+  html+='<div style="font-size:10px;color:var(--text3)">日付</div>';
+  html+='<div style="font-size:10px;color:var(--text3);text-align:center">最大重量</div>';
+  html+='<div style="font-size:10px;color:var(--text3);text-align:center">総回数</div>';
+  html+='</div>';
+  data.slice().reverse().slice(0,15).forEach(function(d){
+    html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:5px;padding:7px 0;border-bottom:1px solid var(--border)">';
+    html+='<div style="font-size:12px;color:var(--text2)">'+d.date.slice(5)+'</div>';
+    html+='<div style="font-size:14px;font-weight:700;text-align:center;color:'+(d.weight===pb?'var(--acc)':'var(--text)')+'">'+d.weight+'<span style="font-size:10px;color:var(--text2)">kg</span>'+(d.weight===pb?' 🏆':'')+'</div>';
+    html+='<div style="font-size:14px;font-weight:700;text-align:center">'+d.reps+'<span style="font-size:10px;color:var(--text2)">回</span></div>';
+    html+='</div>';
+  });
+  html+='</div>';
+
+  el.innerHTML=html;
+}
+
+function drawGraph(data, key, unit) {
+  if(data.length<2) return '<div style="text-align:center;color:var(--text3);padding:20px">データが2件以上必要です</div>';
+  var vals=data.map(function(d){return d[key];});
+  var min=Math.min.apply(null,vals);
+  var max=Math.max.apply(null,vals);
+  var range=max-min||1;
+  var W=600, H=140, pad=30;
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:'+H+'px">';
+  // グリッド
+  for(var i=0;i<=4;i++){
+    var y=pad+(H-pad*2)*i/4;
+    var val=max-range*i/4;
+    svg+='<line x1="'+pad+'" y1="'+y+'" x2="'+(W-10)+'" y2="'+y+'" stroke="#334155" stroke-width="1"/>';
+    svg+='<text x="'+(pad-5)+'" y="'+(y+4)+'" fill="#64748b" font-size="10" text-anchor="end">'+Math.round(val)+'</text>';
+  }
+  // ライン
+  var points=data.map(function(d,i){
+    var x=pad+(W-pad-10)*i/(data.length-1);
+    var y=pad+(H-pad*2)*(1-(d[key]-min)/range);
+    return {x:x,y:y,d:d};
+  });
+  var path='M'+points.map(function(p){return p.x+','+p.y;}).join(' L');
+  svg+='<path d="'+path+'" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linejoin="round"/>';
+  // 点
+  points.forEach(function(p){
+    svg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#f97316"/>';
+  });
+  svg+='</svg>';
+  return svg;
+}
+
+// ══════════════════════════════════
+// GOALS
+// ══════════════════════════════════
+function calcGoalPct(g) {
+  // 記録から現在値を自動更新
+  var best=0;
+  workouts.forEach(function(w){
+    (w.exercises||[]).forEach(function(ex){
+      if(ex.name!==g.exercise) return;
+      (ex.sets||[]).forEach(function(s){
+        var v=g.type==='weight'?(parseFloat(s.weight)||0):(parseInt(s.reps)||0);
+        if(v>best) best=v;
+      });
+    });
+  });
+  var current=Math.max(best, parseFloat(g.current)||0);
+  var target=parseFloat(g.target)||1;
+  return Math.min(Math.round(current/target*100),100);
+}
+
+function renderGoals() {
+  var el=document.getElementById('goals-list');
+  if(!goals.length){
+    el.innerHTML='<div style="text-align:center;padding:36px;color:var(--text3)">目標を設定しましょう！</div>';
+    return;
+  }
+  var html='';
+  goals.forEach(function(g,i){
+    var pct=calcGoalPct(g);
+    var done=pct>=100;
+    html+='<div class="goal-item'+(done?' goal-done':'')+'">';
+    html+='<div class="goal-header">';
+    html+='<div><div class="goal-name">'+g.exercise+'</div>';
+    html+='<div style="font-size:11px;color:var(--text2);margin-top:2px">'+(g.type==='weight'?'目標重量':'目標回数')+' : '+g.target+(g.type==='weight'?'kg':'回')+'</div></div>';
+    html+='<div style="text-align:right">';
+    html+='<div class="goal-pct">'+pct+'%</div>';
+    if(done) html+='<div class="goal-done-badge">✅ 達成！</div>';
+    html+='</div></div>';
+    html+='<div class="goal-bar"><div class="goal-bar-fill" style="width:'+pct+'%"></div></div>';
+    html+='<div class="goal-meta"><span>現在: '+g.current+(g.type==='weight'?'kg':'回')+'</span>';
+    html+='<button class="btn btn-g btn-sm" onclick="editGoal('+i+')">編集</button>';
+    html+='<button class="btn btn-danger btn-sm" onclick="deleteGoal('+i+')">削除</button></div>';
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+function openGoalModal(editIdx) {
+  goalEditIdx=(editIdx!==undefined)?editIdx:null;
+  if(goalEditIdx!==null){
+    var g=goals[goalEditIdx];
+    document.getElementById('goal-exercise').value=g.exercise;
+    document.getElementById('goal-type').value=g.type;
+    document.getElementById('goal-current').value=g.current;
+    document.getElementById('goal-target').value=g.target;
+    document.getElementById('goal-modal-title').textContent='目標を編集';
+  } else {
+    document.getElementById('goal-exercise').value='';
+    document.getElementById('goal-current').value='';
+    document.getElementById('goal-target').value='';
+    document.getElementById('goal-modal-title').textContent='目標を追加';
+  }
+  document.getElementById('modal-goal').classList.add('open');
+}
+
+function editGoal(i){ openGoalModal(i); }
+
+function saveGoal() {
+  var ex=document.getElementById('goal-exercise').value.trim();
+  var type=document.getElementById('goal-type').value;
+  var current=document.getElementById('goal-current').value;
+  var target=document.getElementById('goal-target').value;
+  if(!ex||!target){ showToast('種目名と目標値を入力してください'); return; }
+  var g={exercise:ex,type:type,current:current,target:target};
+  if(goalEditIdx!==null) goals[goalEditIdx]=g;
+  else goals.push(g);
+  lsSet('goals',goals);
+  closeModals(); renderGoals(); showToast('目標を保存しました');
+}
+
+function deleteGoal(i) {
+  if(!confirm('この目標を削除しますか？')) return;
+  goals.splice(i,1);
+  lsSet('goals',goals);
+  renderGoals(); showToast('削除しました');
+}
+
+function updateGoalsFromWorkout(w) {
+  // ワークアウト保存時に目標の現在値を自動更新
+  goals.forEach(function(g){
+    (w.exercises||[]).forEach(function(ex){
+      if(ex.name!==g.exercise) return;
+      (ex.sets||[]).forEach(function(s){
+        var v=g.type==='weight'?(parseFloat(s.weight)||0):(parseInt(s.reps)||0);
+        if(v>parseFloat(g.current||0)) g.current=v;
+      });
+    });
+  });
+  lsSet('goals',goals);
+}
+
+// ══════════════════════════════════
+// TEMPLATES
+// ══════════════════════════════════
+function renderTemplates() {
+  var el=document.getElementById('template-list');
+  if(!templates.length){
+    el.innerHTML='<div style="text-align:center;padding:36px;color:var(--text3)">テンプレートを作成しましょう！</div>';
+    return;
+  }
+  var html='';
+  templates.forEach(function(t,i){
+    var exArr=t.exercises.split(',').map(function(s){return s.trim();}).filter(Boolean);
+    html+='<div class="template-card">';
+    html+='<div class="template-name">'+t.name+'</div>';
+    html+='<div class="template-tags">';
+    exArr.slice(0,4).forEach(function(e){ html+='<span class="template-tag">'+e+'</span>'; });
+    if(exArr.length>4) html+='<span class="template-tag">+'+( exArr.length-4)+'</span>';
+    html+='</div>';
+    if(t.memo) html+='<div style="font-size:11px;color:var(--text2);margin-top:6px">'+t.memo+'</div>';
+    html+='<div class="template-actions">';
+    html+='<button class="t-act-btn" style="background:var(--acc);color:#fff;border-color:var(--acc)" onclick="useTemplate('+i+')">📝 このメニューで記録</button>';
+    html+='<button class="t-act-btn" onclick="editTemplate('+i+')">✏️ 編集</button>';
+    html+='<button class="t-act-btn" style="color:var(--red);border-color:var(--red)" onclick="deleteTemplate('+i+')">削除</button>';
+    html+='</div></div>';
+  });
+  el.innerHTML=html;
+}
+
+function openTemplateModal(editIdx) {
+  templateEditIdx=(editIdx!==undefined)?editIdx:null;
+  if(templateEditIdx!==null){
+    var t=templates[templateEditIdx];
+    document.getElementById('tmpl-name').value=t.name;
+    document.getElementById('tmpl-exercises').value=t.exercises;
+    document.getElementById('tmpl-memo').value=t.memo||'';
+    document.getElementById('template-modal-title').textContent='テンプレートを編集';
+  } else {
+    document.getElementById('tmpl-name').value='';
+    document.getElementById('tmpl-exercises').value='';
+    document.getElementById('tmpl-memo').value='';
+    document.getElementById('template-modal-title').textContent='テンプレートを作成';
+  }
+  document.getElementById('modal-template').classList.add('open');
+}
+
+function editTemplate(i){ openTemplateModal(i); }
+
+function saveTemplate() {
+  var name=document.getElementById('tmpl-name').value.trim();
+  var exercises=document.getElementById('tmpl-exercises').value.trim();
+  if(!name||!exercises){ showToast('名前と種目を入力してください'); return; }
+  var t={name:name,exercises:exercises,memo:document.getElementById('tmpl-memo').value.trim(),id:Date.now()};
+  if(templateEditIdx!==null) templates[templateEditIdx]=t;
+  else templates.push(t);
+  lsSet('templates',templates);
+  closeModals(); renderTemplates(); showToast('テンプレートを保存しました');
+}
+
+function deleteTemplate(i) {
+  if(!confirm('このテンプレートを削除しますか？')) return;
+  templates.splice(i,1);
+  lsSet('templates',templates);
+  renderTemplates(); showToast('削除しました');
+}
+
+function useTemplate(i) {
+  var t=templates[i];
+  var exArr=t.exercises.split(',').map(function(s){return s.trim();}).filter(Boolean);
+  currentExercises=exArr.map(function(name){
+    var db=EXERCISE_DB.find(function(e){return e.name===name;});
+    return {name:name, part:db?db.part:'other', sets:[{weight:'',reps:'',done:false}]};
+  });
+  document.getElementById('rec-name').value=t.name;
+  document.getElementById('rec-date').value=todayStr();
+  renderExerciseList();
+  goScreen('s-record');
+  showToast('📋 「'+t.name+'」を読み込みました');
+}
+
+// ══════════════════════════════════
+// BACKUP
+// ══════════════════════════════════
+function renderBackupSummary() {
+  var totalSets=0;
+  workouts.forEach(function(w){ (w.exercises||[]).forEach(function(e){ totalSets+=(e.sets||[]).length; }); });
+  document.getElementById('backup-summary').innerHTML=
+    '<table style="width:100%;font-size:13px;border-collapse:collapse">'
+    +'<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 0;color:var(--text2)">セッション数</td><td style="text-align:right;font-weight:700">'+workouts.length+'回</td></tr>'
+    +'<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 0;color:var(--text2)">総セット数</td><td style="text-align:right;font-weight:700">'+totalSets+'セット</td></tr>'
+    +'<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 0;color:var(--text2)">目標数</td><td style="text-align:right;font-weight:700">'+goals.length+'件</td></tr>'
+    +'<tr><td style="padding:8px 0;color:var(--text2)">テンプレート数</td><td style="text-align:right;font-weight:700">'+templates.length+'件</td></tr>'
+    +'</table>';
+}
+
+function exportData() {
+  var data={version:1,exportDate:todayStr(),workouts:workouts,goals:goals,templates:templates,appSettings:appSettings};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download='workout_backup_'+todayStr().replace(/\//g,'-')+'.json';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('💾 エクスポートしました');
+}
+
+function importData(input) {
+  var file=input.files[0]; if(!file) return;
+  if(!confirm('現在のデータを上書きします。よろしいですか？')){ input.value=''; return; }
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var d=JSON.parse(e.target.result);
+      if(!d.workouts) throw new Error('invalid');
+      workouts=d.workouts||[]; goals=d.goals||[]; templates=d.templates||[]; appSettings=d.appSettings||{name:'WORKOUT'};
+      lsSet('workouts',workouts); lsSet('goals',goals); lsSet('templates',templates); lsSet('settings',appSettings);
+      renderHome(); renderBackupSummary();
+      showToast('✅ インポート完了！');
+    }catch(err){ showToast('⚠️ ファイルの読み込みに失敗しました'); }
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════
+function openSettingsModal() {
+  document.getElementById('settings-name').value=appSettings.name||'WORKOUT';
+  document.getElementById('modal-settings').classList.add('open');
+}
+
+function saveSettings() {
+  appSettings.name=document.getElementById('settings-name').value.trim()||'WORKOUT';
+  lsSet('settings',appSettings);
+  document.title=appSettings.name;
+  closeModals(); showToast('設定を保存しました');
+}
+
+// ══════════════════════════════════
+// PC LAYOUT
+// ══════════════════════════════════
+function isPC(){ return window.innerWidth>=769; }
+
+function applyLayout() {
+  var pc=isPC();
+  var nav=document.getElementById('pc-sidenav');
+  var main=document.getElementById('pc-main');
+  var topbar=document.getElementById('pc-topbar');
+  if(nav) nav.style.display=pc?'flex':'none';
+  if(main) main.style.marginLeft=pc?'220px':'0';
+  if(topbar) topbar.style.display=pc?'flex':'none';
+}
+
+window.addEventListener('resize',applyLayout);
+
+
+// ══════════════════════════════════════
+// 🤖 自動メニュー生成
+// ══════════════════════════════════════
+var autoTime = 30;
+var lastGeneratedMenu = null;
+var autoLevel = 'beginner';
+var autoFocus = [];
+
+var FOCUS_OPTIONS = [
+  {key:'all',   icon:'⚡', label:'全身'},
+  {key:'chest', icon:'🏋️', label:'胸'},
+  {key:'back',  icon:'🦾', label:'背中'},
+  {key:'legs',  icon:'🦵', label:'脚'},
+  {key:'shoulder',icon:'💪',label:'肩'},
+  {key:'arm',   icon:'💪', label:'腕'},
+  {key:'core',  icon:'🔥', label:'体幹'},
+  {key:'cardio',icon:'🏃', label:'有酸素'},
+];
+
+// レベル別セット・レップ設定
+var LEVEL_CONFIG = {
+  beginner:     {sets:3, repsMin:10, repsMax:15, restSec:90,  label:'初心者'},
+  intermediate: {sets:4, repsMin:8,  repsMax:12, restSec:90,  label:'中級者'},
+  advanced:     {sets:4, repsMin:6,  repsMax:10, restSec:120, label:'上級者'},
+};
+
+// 時間別メニュー構成
+var TIME_CONFIG = {
+  30: {exCount:4, name:'30分集中トレーニング'},
+  60: {exCount:6, name:'60分フルトレーニング'},
+};
+
+// 部位ごとのおすすめ種目（初・中・上で分けて重み付け）
+var PART_EXERCISES = {
+  chest:    ['ベンチプレス','プッシュアップ','ダンベルフライ','インクラインベンチプレス','ディップス','ケーブルクロスオーバー'],
+  back:     ['懸垂（チンアップ）','ラットプルダウン','ベントオーバーロウ','シーテッドロウ','デッドリフト','Tバーロウ'],
+  legs:     ['スクワット','レッグプレス','ランジ','レッグカール','レッグエクステンション','ブルガリアンスクワット','カーフレイズ'],
+  shoulder: ['ショルダープレス','サイドレイズ','フロントレイズ','アーノルドプレス','フェイスプル'],
+  arm:      ['バーベルカール','ハンマーカール','トライセプスプレスダウン','スカルクラッシャー','ダンベルカール'],
+  core:     ['プランク','クランチ','レッグレイズ','アブローラー','ロシアンツイスト'],
+  cardio:   ['ランニング','縄跳び','HIIT','自転車','ウォーキング'],
+};
+
+// 初心者向け推奨（最初の種目を基本種目に）
+var BEGINNER_FIRST = {
+  chest:'プッシュアップ', back:'ラットプルダウン', legs:'スクワット',
+  shoulder:'ショルダープレス', arm:'ダンベルカール', core:'プランク', cardio:'ウォーキング'
+};
+
+// アドバイスメッセージ
+var TIPS = {
+  beginner: [
+    '初心者の方はフォームを最優先に。軽い重量から始めて正しい動作を身につけましょう。',
+    'セット間の休憩はしっかり取って、次のセットも同じフォームで行えるようにしましょう。',
+    '最初の1ヶ月は同じメニューを繰り返すことで、神経系が適応して急速に成長します。'
+  ],
+  intermediate: [
+    '中級者は漸進的過負荷が鍵。毎週少しずつ重量か回数を増やしていきましょう。',
+    '種目ごとにPBを記録して成長を可視化することがモチベーション維持につながります。',
+    'コンパウンド種目（多関節）を先に行い、アイソレーション種目（単関節）を後に。'
+  ],
+  advanced: [
+    '上級者は回復が重要。トレーニング以外の睡眠・栄養・ストレス管理も意識しましょう。',
+    'バリエーションを変えて筋肉への刺激を変化させることで停滞を防ぎます。',
+    'RPE（主観的運動強度）を意識して、毎回 7〜9/10 の強度を目指しましょう。'
+  ]
+};
+
+function initAutoMenu() {
+  autoTime = 30;
+  autoLevel = 'beginner';
+  autoFocus = ['all'];
+  updateTimeSel();
+  updateLevelSel();
+  renderFocusGrid();
+  document.getElementById('generated-result').innerHTML = '';
+}
+
+function selectTime(t) {
+  autoTime = t;
+  updateTimeSel();
+}
+
+function updateTimeSel() {
+  document.getElementById('time-btn-30').className = 'time-sel-btn' + (autoTime===30?' sel':'');
+  document.getElementById('time-btn-60').className = 'time-sel-btn' + (autoTime===60?' sel':'');
+}
+
+function selectLevel(lv) {
+  autoLevel = lv;
+  ['beginner','intermediate','advanced'].forEach(function(l){
+    document.getElementById('level-btn-'+l).className = 'level-btn' + (autoLevel===l?' sel':'');
+  });
+}
+
+function renderFocusGrid() {
+  var html = '';
+  FOCUS_OPTIONS.forEach(function(f) {
+    var on = autoFocus.indexOf(f.key) >= 0;
+    html += '<div class="focus-btn'+(on?' sel':'')+'" onclick="toggleFocus(\'' + f.key + '\')">'; 
+    html += '<div class="fb-icon">'+f.icon+'</div>';
+    html += '<div class="fb-label">'+f.label+'</div>';
+    html += '</div>';
+  });
+  document.getElementById('focus-grid').innerHTML = html;
+}
+
+function toggleFocus(key) {
+  if (key === 'all') {
+    autoFocus = ['all'];
+  } else {
+    // 「全身」を外す
+    autoFocus = autoFocus.filter(function(k){ return k !== 'all'; });
+    var idx = autoFocus.indexOf(key);
+    if (idx >= 0) autoFocus.splice(idx, 1);
+    else autoFocus.push(key);
+    if (!autoFocus.length) autoFocus = ['all'];
+  }
+  renderFocusGrid();
+}
+
+function generateMenu() {
+  var tc = TIME_CONFIG[autoTime];
+  var lc = LEVEL_CONFIG[autoLevel];
+  var exCount = tc.exCount;
+
+  // 重点部位を決定
+  var targetParts = [];
+  if (autoFocus.indexOf('all') >= 0) {
+    // 全身：バランスよく部位を選択
+    if (autoTime === 30) {
+      targetParts = pickBalanced(['chest','back','legs','core'], 4);
+    } else {
+      targetParts = pickBalanced(['chest','back','legs','shoulder','arm','core'], 6);
+    }
+  } else {
+    // 指定部位を中心に、足りなければ補完
+    targetParts = autoFocus.slice(0, exCount);
+    // 足りない分を補完（有酸素以外）
+    if (targetParts.length < exCount) {
+      var extras = ['core','chest','back','legs','shoulder','arm'].filter(function(p){
+        return targetParts.indexOf(p) < 0;
+      });
+      while (targetParts.length < exCount && extras.length) {
+        targetParts.push(extras.shift());
+      }
+    }
+  }
+
+  // 種目を選択（前回と重複しないように）
+  var recentExNames = getRecentExerciseNames();
+  var selected = [];
+  targetParts.forEach(function(part) {
+    var pool = (PART_EXERCISES[part] || PART_EXERCISES.other || []).slice();
+    // 初心者は基本種目を優先
+    if (autoLevel === 'beginner' && BEGINNER_FIRST[part]) {
+      pool = [BEGINNER_FIRST[part]].concat(pool.filter(function(e){ return e !== BEGINNER_FIRST[part]; }));
+    }
+    // 上級者は後半の高難度種目を優先
+    if (autoLevel === 'advanced') pool = pool.reverse();
+    // 最近やった種目をシャッフルで避ける
+    var fresh = pool.filter(function(e){ return recentExNames.indexOf(e) < 0; });
+    var pick = fresh.length ? fresh[0] : pool[0];
+    var db = EXERCISE_DB.find(function(e){ return e.name === pick; });
+    selected.push({
+      name: pick,
+      part: part,
+      partClass: 'part-' + part,
+      partLabel: PART_LABEL[part] || part,
+    });
+  });
+
+  // レップ・セット
+  var reps = lc.repsMin + '〜' + lc.repsMax + '回';
+  var totalTime = selected.reduce(function(acc, ex) {
+    // 1セット平均45秒 + 休憩
+    return acc + lc.sets * (45 + lc.restSec);
+  }, 0);
+  var totalMin = Math.round(totalTime / 60);
+
+  // ランダムtip
+  var tips = TIPS[autoLevel];
+  var tip = tips[Math.floor(Math.random() * tips.length)];
+
+  // HTML生成
+  var html = '<div class="generated-menu">';
+  html += '<div class="gen-header">';
+  html += '<div class="gen-title">'+tc.name+'</div>';
+  html += '<div class="gen-meta-row">';
+  html += '<div class="gen-meta">⏱ 想定時間 <strong>'+autoTime+'分</strong></div>';
+  html += '<div class="gen-meta">💪 レベル <strong>'+lc.label+'</strong></div>';
+  html += '<div class="gen-meta">📋 '+selected.length+'種目 × <strong>'+lc.sets+'セット</strong></div>';
+  html += '<div class="gen-meta">🔄 <strong>'+reps+'</strong></div>';
+  html += '<div class="gen-meta">⏸ 休憩 <strong>'+(lc.restSec>=60?lc.restSec/60+'分':lc.restSec+'秒')+'</strong></div>';
+  html += '</div></div>';
+
+  html += '<div class="gen-tip">💡 <strong>アドバイス：</strong>'+tip+'</div>';
+
+  selected.forEach(function(ex, i) {
+    html += '<div class="gen-ex-item">';
+    html += '<div class="gen-ex-num">'+(i+1).toString().padStart(2,'0')+'</div>';
+    html += '<div class="gen-ex-info">';
+    html += '<div class="gen-ex-name">'+ex.name+'</div>';
+    html += '<div class="gen-ex-detail">';
+    html += '<span class="gen-ex-tag '+ex.partClass+'">'+ex.partLabel+'</span>';
+    html += lc.sets+'セット × '+reps;
+    html += ' ／ 休憩'+(lc.restSec>=60?lc.restSec/60+'分':lc.restSec+'秒');
+    html += '</div></div></div>';
+  });
+
+  html += '<div class="btn-row" style="margin-top:16px">';
+  html += '<button class="btn btn-p btn-lg" style="flex:1" onclick="startFromAutoMenu('+JSON.stringify(selected).replace(/"/g,"'")+','+JSON.stringify(tc.name).replace(/"/g,"'")+')">📝 このメニューで記録開始</button>';
+  html += '<button class="btn btn-g" onclick="generateMenu()">🔄 再生成</button>';
+  html += '</div>';
+  html += '<div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">「再生成」で別のパターンを作れます</div>';
+  html += '</div>';
+
+  document.getElementById('generated-result').innerHTML = html;
+
+  // スクロール
+  setTimeout(function(){
+    document.getElementById('generated-result').scrollIntoView({behavior:'smooth',block:'start'});
+  }, 100);
+
+  showToast('✅ メニューを生成しました！');
+}
+
+function getRecentExerciseNames() {
+  var names = [];
+  workouts.slice(-3).forEach(function(w){
+    (w.exercises||[]).forEach(function(e){ names.push(e.name); });
+  });
+  return names;
+}
+
+function pickBalanced(parts, count) {
+  var result = [];
+  var pool = parts.slice();
+  while (result.length < count && pool.length) {
+    result.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  }
+  return result;
+}
+
+function startFromLastGenerated() {
+  if(!lastGeneratedMenu) return;
+  startFromAutoMenu(lastGeneratedMenu.selected, lastGeneratedMenu.name);
+}
+
+function startFromAutoMenu(selected, menuName) {
+  var lc = LEVEL_CONFIG[autoLevel];
+  currentExercises = selected.map(function(ex) {
+    var sets = [];
+    for(var i = 0; i < lc.sets; i++) sets.push({weight:'', reps:'', done:false});
+    return {name: ex.name, part: ex.part, sets: sets};
+  });
+  document.getElementById('rec-name').value = menuName;
+  document.getElementById('rec-date').value = todayStr();
+  renderExerciseList();
+  goScreen('s-record');
+  showToast('📋 自動生成メニューを読み込みました！');
+}
+
+
+// ══════════════════════════════════════
+// 🏋️ 種目管理（人体図付き）
+// ══════════════════════════════════════
+
+// 人体図の部位カラー（アクティブ時）
+var PART_COLORS = {
+  chest:    '#ef4444', back:'#3b82f6', legs:'#22c55e',
+  shoulder: '#f59e0b', arm:'#a855f7', core:'#ec4899',
+  cardio:   '#14b8a6', other:'#94a3b8'
+};
+
+// 部位パスIDマッピング（前面・背面）
+var PART_PATHS = {
+  chest:    ['bm-front-chest'],
+  back:     ['bm-back-back'],
+  legs:     ['bm-front-legs-l','bm-front-legs-r','bm-back-legs-l','bm-back-legs-r'],
+  shoulder: ['bm-front-shoulder-l','bm-front-shoulder-r','bm-back-shoulder-l','bm-back-shoulder-r'],
+  arm:      ['bm-front-arm-l','bm-front-arm-r','bm-back-arm-l','bm-back-arm-r'],
+  core:     ['bm-front-core'],
+};
+
+var selectedBodyParts = [];  // 現在選択中の部位
+var exManageEditIdx = null;  // 編集中の種目インデックス（null=新規）
+var exManageReturnToRecord = false; // 記録画面から開いた場合
+
+// カスタム種目はlocalStorageで管理
+function getCustomExercises() { return lsGet('custom_exercises', []); }
+function setCustomExercises(d) { lsSet('custom_exercises', d); }
+
+// EXERCISE_DBにカスタム種目を統合
+function getAllExercises() {
+  var custom = getCustomExercises();
+  var merged = EXERCISE_DB.slice();
+  custom.forEach(function(c) {
+    if (!merged.find(function(e){ return e.name === c.name; })) {
+      merged.push(c);
+    }
+  });
+  return merged;
+}
+
+// 人体図の部位ハイライトを更新
+function updateBodyMap() {
+  // 全部位をデフォルト色にリセット
+  Object.keys(PART_PATHS).forEach(function(part) {
+    PART_PATHS[part].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.setAttribute('fill', '#1e3a5f');
+        el.classList.remove('active');
+      }
+    });
+  });
+  // 選択中の部位をハイライト
+  selectedBodyParts.forEach(function(part) {
+    if (PART_PATHS[part]) {
+      PART_PATHS[part].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.setAttribute('fill', PART_COLORS[part] || '#f97316');
+          el.classList.add('active');
+        }
+      });
+    }
+  });
+  // チップ更新
+  updatePartChips();
+}
+
+function updatePartChips() {
+  var el = document.getElementById('selected-parts-chips');
+  if (!el) return;
+  if (!selectedBodyParts.length) {
+    el.innerHTML = '<span style="font-size:11px;color:var(--text3)">部位をタップして選択してください</span>';
+    return;
+  }
+  el.innerHTML = selectedBodyParts.map(function(p) {
+    var col = PART_COLORS[p] || '#f97316';
+    var label = PART_LABEL[p] || p;
+    return '<span class="sel-part-chip" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'44">'
+      + label
+      + '<span class="rm" onclick="toggleBodyPart(\'' + p + '\')">×</span></span>';
+  }).join('');
+}
+
+function toggleBodyPart(part) {
+  var idx = selectedBodyParts.indexOf(part);
+  if (idx >= 0) selectedBodyParts.splice(idx, 1);
+  else selectedBodyParts.push(part);
+  updateBodyMap();
+}
+
+// 種目管理モーダルを開く
+function openAddExerciseManageModal(returnToRecord) {
+  exManageEditIdx = null;
+  exManageReturnToRecord = !!returnToRecord;
+  selectedBodyParts = [];
+  document.getElementById('exmanage-name').value = '';
+  document.getElementById('exmanage-memo').value = '';
+  document.getElementById('exmanage-modal-title').textContent = '新しい種目を追加';
+  document.getElementById('exmanage-del-btn').style.display = 'none';
+  document.getElementById('modal-exercise-manage').classList.add('open');
+  setTimeout(updateBodyMap, 50);
+}
+
+function openEditExerciseManageModal(idx) {
+  var custom = getCustomExercises();
+  var ex = custom[idx];
+  if (!ex) return;
+  exManageEditIdx = idx;
+  exManageReturnToRecord = false;
+  selectedBodyParts = ex.parts ? ex.parts.slice() : (ex.part ? [ex.part] : []);
+  document.getElementById('exmanage-name').value = ex.name;
+  document.getElementById('exmanage-memo').value = ex.memo || '';
+  document.getElementById('exmanage-modal-title').textContent = '種目を編集';
+  document.getElementById('exmanage-del-btn').style.display = 'inline-flex';
+  document.getElementById('modal-exercise-manage').classList.add('open');
+  setTimeout(updateBodyMap, 50);
+}
+
+function closeModalExManage() {
+  document.getElementById('modal-exercise-manage').classList.remove('open');
+  selectedBodyParts = [];
+}
+
+function saveExerciseManage() {
+  var name = document.getElementById('exmanage-name').value.trim();
+  if (!name) { showToast('種目名を入力してください'); return; }
+  if (!selectedBodyParts.length) { showToast('部位を1つ以上選択してください'); return; }
+  var memo = document.getElementById('exmanage-memo').value.trim();
+  var primaryPart = selectedBodyParts[0];
+  var ex = { name: name, part: primaryPart, parts: selectedBodyParts.slice(), memo: memo, custom: true };
+  var custom = getCustomExercises();
+  if (exManageEditIdx !== null) {
+    custom[exManageEditIdx] = ex;
+  } else {
+    // DB重複チェック
+    if (EXERCISE_DB.find(function(e){ return e.name === name; }) || custom.find(function(e){ return e.name === name; })) {
+      showToast('同じ名前の種目が既に存在します'); return;
+    }
+    custom.push(ex);
+  }
+  setCustomExercises(custom);
+  closeModalExManage();
+  renderExerciseManage();
+  if (exManageReturnToRecord) {
+    // 記録画面に戻って種目を追加
+    selectExDB(name, primaryPart);
+  }
+  showToast(exManageEditIdx !== null ? '種目を更新しました' : '✅ 種目を追加しました！');
+}
+
+function deleteExerciseManage() {
+  if (!confirm('この種目を削除しますか？')) return;
+  var custom = getCustomExercises();
+  custom.splice(exManageEditIdx, 1);
+  setCustomExercises(custom);
+  closeModalExManage();
+  renderExerciseManage();
+  showToast('削除しました');
+}
+
+// 種目管理一覧レンダリング
+var exManagePartFilter = 'all';
+
+function renderExManageFilter(part) {
+  exManagePartFilter = part;
+  var parts = ['all','chest','back','legs','shoulder','arm','core','cardio','other'];
+  var labels = {all:'すべて',chest:'胸',back:'背中',legs:'脚',shoulder:'肩',arm:'腕',core:'体幹',cardio:'有酸素',other:'その他'};
+  var html = parts.map(function(p) {
+    return '<button class="btn btn-g btn-sm'+(exManagePartFilter===p?' btn-p':'')+'" onclick="renderExManageFilter(\'' + p + '\')" style="padding:4px 9px;font-size:11px">'+labels[p]+'</button>';
+  }).join('');
+  var el = document.getElementById('exmanage-filter');
+  if (el) el.innerHTML = html;
+  renderExerciseManage();
+}
+
+function renderExerciseManage() {
+  var kw = (document.getElementById('exmanage-search') ? document.getElementById('exmanage-search').value : '').toLowerCase();
+  var all = getAllExercises();
+  var filtered = all.filter(function(e) {
+    if (exManagePartFilter !== 'all' && e.part !== exManagePartFilter) return false;
+    if (kw && e.name.toLowerCase().indexOf(kw) < 0) return false;
+    return true;
+  });
+
+  var html = '';
+  // デフォルト種目
+  var defaults = filtered.filter(function(e){ return !e.custom; });
+  // カスタム種目
+  var customs = filtered.filter(function(e){ return e.custom; });
+
+  if (customs.length) {
+    html += '<div style="font-size:11px;font-weight:700;color:var(--acc);letter-spacing:.08em;margin-bottom:8px">⭐ カスタム種目</div>';
+    customs.forEach(function(e) {
+      var cidx = getCustomExercises().findIndex(function(c){ return c.name === e.name; });
+      html += renderExManageItem(e, cidx, true);
+    });
+    html += '<div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.08em;margin:14px 0 8px">デフォルト種目</div>';
+  }
+
+  defaults.forEach(function(e) {
+    html += renderExManageItem(e, -1, false);
+  });
+
+  if (!html) html = '<div style="text-align:center;padding:28px;color:var(--text3)">該当なし</div>';
+
+  var el = document.getElementById('exercise-manage-list');
+  if (el) el.innerHTML = html;
+}
+
+function renderExManageItem(e, cidx, isCustom) {
+  var parts = e.parts || [e.part];
+  var partClass = 'part-' + e.part;
+  var html = '<div class="exercise-manage-item">';
+  html += '<div class="emi-info">';
+  html += '<div class="emi-name">'+e.name+(isCustom?'<span style="font-size:9px;background:rgba(249,115,22,0.2);color:var(--acc);padding:1px 6px;border-radius:99px;margin-left:6px">カスタム</span>':'')+'</div>';
+  html += '<div class="emi-meta">';
+  parts.forEach(function(p) {
+    html += '<span class="exdb-part part-'+p+'" style="font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700">'+( PART_LABEL[p]||p)+'</span>';
+  });
+  if (e.memo) html += '<span style="color:var(--text3)">'+e.memo.slice(0,30)+(e.memo.length>30?'…':'')+'</span>';
+  html += '</div></div>';
+  // ミニ人体図
+  html += renderMiniBodyMap(parts);
+  if (isCustom) {
+    html += '<div class="emi-actions"><button class="btn btn-g btn-sm" onclick="openEditExerciseManageModal('+cidx+')">✏️</button></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+// ミニ人体図SVG（種目カード用）
+function renderMiniBodyMap(parts) {
+  var highlights = {};
+  parts.forEach(function(p) { highlights[p] = PART_COLORS[p] || '#f97316'; });
+
+  var svg = '<svg class="emi-body-mini" viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg">';
+  // 頭
+  svg += '<ellipse cx="30" cy="9" rx="8" ry="8" fill="#334155"/>';
+  // 首
+  svg += '<rect x="26" y="16" width="8" height="5" rx="2" fill="#334155"/>';
+  // 胸
+  svg += '<path d="M16,21 L44,21 L43,42 L17,42 Z" fill="'+(highlights.chest||'#1e3a5f')+'"/>';
+  // 肩
+  svg += '<ellipse cx="11" cy="28" rx="6" ry="9" fill="'+(highlights.shoulder||'#1e3a5f')+'"/>';
+  svg += '<ellipse cx="49" cy="28" rx="6" ry="9" fill="'+(highlights.shoulder||'#1e3a5f')+'"/>';
+  // 腕
+  svg += '<rect x="4" y="37" width="7" height="26" rx="3" fill="'+(highlights.arm||'#1e3a5f')+'"/>';
+  svg += '<rect x="49" y="37" width="7" height="26" rx="3" fill="'+(highlights.arm||'#1e3a5f')+'"/>';
+  // 体幹
+  svg += '<path d="M17,42 L43,42 L42,60 L18,60 Z" fill="'+(highlights.core||'#1e3a5f')+'"/>';
+  // 脚
+  svg += '<rect x="17" y="60" width="11" height="28" rx="4" fill="'+(highlights.legs||'#1e3a5f')+'"/>';
+  svg += '<rect x="32" y="60" width="11" height="28" rx="4" fill="'+(highlights.legs||'#1e3a5f')+'"/>';
+  svg += '</svg>';
+  return svg;
+}
+
+// ══════════════════════════════════
+// UTILS
+// ══════════════════════════════════
+function todayStr() {
+  var d=new Date();
+  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
+}
+
+function prevDay(str) {
+  var d=new Date(str.replace(/\//g,'-'));
+  d.setDate(d.getDate()-1);
+  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
+}
+
+function showToast(msg) {
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); },2200);
+}
+
+// ── START ──
+init();
+
+// Service Worker登録
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js')
+      .then(function(){ console.log('SW registered'); })
+      .catch(function(e){ console.log('SW error:', e); });
+  });
+}
+</script>
+</div><!-- /pc-main -->
+</body>
+</html>
